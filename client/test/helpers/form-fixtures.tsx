@@ -5,26 +5,34 @@ import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.sha
 import { useState, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { z } from "zod";
-import Ticket from "../../src/app/[lng]/conferences/[slug]/register/ticket";
+import Ticket from "../../src/app/[lng]/conferences/[slug]/register/_components/ticket";
 import { Checkbox } from "@/components/ui/checkbox";
 import Editor from "../../src/components/form/editor/editor";
-import { FormContainer, FormError, FormField } from "../../src/components/form/form";
+import {
+  FormContainer,
+  FormError,
+  FormField,
+} from "../../src/components/form/form";
 import { inputChange, inputValue } from "../../src/lib/forms/form-values";
 import ImageFileInput from "../../src/components/form/image-file-input";
 import { Input } from "@/components/ui/input";
 import MultipleFileUploadField from "../../src/components/form/multiple-file-upload-field";
 import PhoneInput from "../../src/components/form/phone-input";
 import Select from "../../src/components/form/select";
-import WizzardForm, { WizzardStep } from "../../src/components/form/wizzard-form";
+import WizzardForm, {
+  WizzardStep,
+} from "../../src/components/form/wizzard-form";
 import common from "../../src/lib/i18n/locales/en/common.json";
 
 export const testI18n = createInstance();
+
 export const initialized = testI18n.init({
   lng: "en",
   resources: { en: { common } },
   defaultNS: "common",
   interpolation: { escapeValue: false },
 });
+
 export function Environment({ children }: { children: ReactNode }) {
   return (
     <PathParamsContext.Provider value={{ lng: "en" }}>
@@ -32,6 +40,7 @@ export function Environment({ children }: { children: ReactNode }) {
     </PathParamsContext.Provider>
   );
 }
+
 const schema = z.object({
   email: z.string().email("Invalid email"),
   count: z.number().nullable(),
@@ -42,7 +51,9 @@ const schema = z.object({
   enabled: z.boolean(),
   description: z.string(),
 });
+
 type Values = z.input<typeof schema>;
+
 export const defaults: Values = {
   email: "initial@example.com",
   count: 5,
@@ -53,6 +64,7 @@ export const defaults: Values = {
   enabled: false,
   description: "<p>Initial text</p>",
 };
+
 export function ControlsForm({
   onSubmit,
   values,
@@ -185,6 +197,7 @@ export function ControlsForm({
     </FormContainer>
   );
 }
+
 const wizardSchema = z.object({
   title: z.string().trim().min(1, "Title required"),
   details: z.string().min(1, "Details required"),
@@ -193,7 +206,9 @@ const wizardSchema = z.object({
   categories: z.array(z.string()),
   extra: z.string().optional(),
 });
+
 type WizardValues = z.input<typeof wizardSchema>;
+
 export function WizardFixture({
   onSubmit,
   serverError = false,
@@ -267,11 +282,14 @@ export function WizardFixture({
     </>
   );
 }
+
 const fileSchema = z.object({
   files: z.array(z.file()).optional(),
   image: z.file().nullish(),
 });
+
 type FileValues = z.input<typeof fileSchema>;
+
 export function FileFixture({
   onSubmit,
 }: {
@@ -324,9 +342,11 @@ export function FileFixture({
     </FormContainer>
   );
 }
+
 export function TicketFixture() {
   const [value, setValue] = useState("a"),
     [submission, setSubmission] = useState(false);
+
   return (
     <>
       <Ticket
@@ -356,7 +376,9 @@ export function TicketFixture() {
 }
 
 const comboboxSchema = z.object({ options: z.array(z.string()) });
+
 type ComboboxValues = z.input<typeof comboboxSchema>;
+
 export function ComboboxFixture({
   onSubmit,
   fetchOptions,

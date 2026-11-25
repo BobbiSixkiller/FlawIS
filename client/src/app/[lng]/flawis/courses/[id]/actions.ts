@@ -1,6 +1,11 @@
 "use server";
 
 import {
+  requireRouteRecord,
+  requireRouteObjectId,
+} from "@/lib/graphql/route-record";
+
+import {
   CourseDocument,
   CourseQueryVariables,
   CourseReachConfigDocument,
@@ -31,6 +36,7 @@ import {
 } from "@/lib/courseCache";
 
 export async function getCourse(vars: CourseQueryVariables) {
+  requireRouteObjectId(vars.id);
   const res = await executeGqlFetch(
     CourseDocument,
     vars,
@@ -40,11 +46,7 @@ export async function getCourse(vars: CourseQueryVariables) {
       courseCacheTags.detail(vars.id),
     ),
   );
-  if (res.errors) {
-    console.log(res.errors[0].message);
-  }
-
-  return res.data?.course;
+  return requireRouteRecord(res, "course");
 }
 
 export async function getCourseReachConfig(
@@ -56,9 +58,11 @@ export async function getCourseReachConfig(
     undefined,
     courseCacheConfig(courseCacheTags.reachConfig(vars.courseId)),
   );
+
   if (res.errors) {
     console.log(res.errors[0].message);
   }
+
   return res.data?.courseReachConfig ?? null;
 }
 

@@ -20,12 +20,12 @@ export default async function TabsLayout({
   ]);
   if (
     !context.isAdmin &&
-    !context.scopes.some((s) => s.conference === conference?.id)
+    !context.scopes.some((s) => s.conference === conference.id)
   )
     redirect("/conferences");
   const lead =
     context.isAdmin ||
-    context.scopes.some((s) => s.conference === conference?.id && !s.section);
+    context.scopes.some((s) => s.conference === conference.id && !s.section);
   const adminTabs = [
     {
       href: `/conferences/${slug}`,
@@ -79,14 +79,12 @@ export default async function TabsLayout({
 
   return (
     <>
-      {conference && (
-        <BreadcrumbLabel
-          param="slug"
-          value={slug}
-          path={`/flawis/conferences/${slug}`}
-          label={conference.translations[lng === "en" ? "en" : "sk"].name}
-        />
-      )}
+      <BreadcrumbLabel
+        param="slug"
+        value={slug}
+        path={`/flawis/conferences/${slug}`}
+        label={conference.translations[lng === "en" ? "en" : "sk"].name}
+      />
       <TabMenu tabs={tabs} />
       {children}
     </>

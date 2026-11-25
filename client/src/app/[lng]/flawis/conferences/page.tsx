@@ -8,7 +8,7 @@ import { translate } from "@/lib/i18n";
 import OfferingList from "@/components/offering-list";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
-import NewConferenceForm from "./new-conference-form";
+import NewConferenceForm from "./_components/new-conference-form";
 
 export default async function Conferences({
   params,
@@ -19,6 +19,7 @@ export default async function Conferences({
   const { t } = await translate(lng, "conferences");
 
   const context = await getReviewContext();
+
   if (!context.isAdmin) {
     const scopes = [
       ...new Map(
@@ -50,6 +51,7 @@ export default async function Conferences({
       </div>
     );
   }
+
   const initialData = await getConferences({ sort: [] });
 
   const newConferenceDialogId = "new-conference";

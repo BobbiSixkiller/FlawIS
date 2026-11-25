@@ -7,6 +7,7 @@ export const metadata = {
   robots: { index: false, follow: false },
   referrer: "no-referrer" as const,
 };
+
 export default async function ReviewPage({
   params,
 }: {
@@ -14,6 +15,7 @@ export default async function ReviewPage({
 }) {
   const { token, lng } = await params;
   const result = await getPrivatePortal(token, "review");
+
   if (!result.ok)
     return (
       <main className="mx-auto max-w-xl p-8">
@@ -30,6 +32,8 @@ export default async function ReviewPage({
         />
       </main>
     );
+
+  // eslint-disable-next-line flawis/server-route-composition -- The private questionnaire shares draft, attachment, submission and decline state throughout the view.
   return (
     <ReviewerPortal initial={result.value as Portal} token={token} lng={lng} />
   );

@@ -1,3 +1,4 @@
+import { recordNotFound } from "../../util/record-not-found";
 import { ObjectId } from "mongodb";
 import { Service } from "typedi";
 
@@ -78,6 +79,7 @@ export class ConferenceAttendeeService {
     const conference = await this.conferenceRepository.findOne({
       _id: data.conferenceId,
     });
+
     if (!conference) {
       throw new Error(
         this.i18nService.translate("notFound", { ns: "conference" }),
@@ -98,9 +100,11 @@ export class ConferenceAttendeeService {
     const ticket = conference.tickets.find(
       (candidate) => candidate.id.toString() === data.ticketId.toString(),
     );
+
     if (!ticket) {
       throw new Error(this.i18nService.translate("notFound", { ns: "ticket" }));
     }
+
     if (data.initialSubmission && !ticket.withSubmission) {
       throw new Error(
         this.i18nService.translate("submissionTicketRequired", {
@@ -108,6 +112,7 @@ export class ConferenceAttendeeService {
         }),
       );
     }
+
     if (
       data.initialSubmission &&
       data.initialSubmission.conference.toString() !==
@@ -213,6 +218,7 @@ export class ConferenceAttendeeService {
       if (isDuplicateAttendeeError(error)) {
         this.throwAlreadyRegistered(user.name, conference, locale);
       }
+
       throw error;
     }
   }
@@ -225,10 +231,12 @@ export class ConferenceAttendeeService {
       data,
       attendee.invoice,
     );
+
     if (!result.stored) {
       attendee.invoice = result.invoice;
       await attendee.save();
     }
+
     return attendee;
   }
 
@@ -286,7 +294,7 @@ export class ConferenceAttendeeService {
   }
 
   private throwNotFound(): never {
-    throw new Error(
+    throw recordNotFound(
       this.i18nService.translate("attendeeNotFound", { ns: "conference" }),
     );
   }

@@ -1,3 +1,4 @@
+import { recordNotFound } from "../../util/record-not-found";
 import { ObjectId } from "mongodb";
 import { Service } from "typedi";
 import { Access } from "../../entitites/User";
@@ -24,6 +25,7 @@ export class ReviewAccessService {
   async scopes(user: CtxUser) {
     return this.grants.findAll({ user: user.id });
   }
+
   async library(user: CtxUser) {
     if (
       user.access.includes(Access.Admin) ||
@@ -32,6 +34,7 @@ export class ReviewAccessService {
       return;
     throw new Error("Conference coordinator access required.");
   }
+
   async conference(
     user: CtxUser,
     conference: ObjectId,
@@ -49,9 +52,10 @@ export class ReviewAccessService {
     if (!grant)
       throw new Error("You do not coordinate this conference or section.");
   }
+
   async paper(user: CtxUser, submission: ObjectId, allowAuthor = false) {
     const paper = await this.submissions.findOne({ _id: submission });
-    if (!paper) throw new Error("Submission not found.");
+    if (!paper) throw recordNotFound("Submission not found.");
     const review = await this.cases.findOne({ submission });
     const author = isReviewAuthor(user, [
       ...paper.authors,
@@ -69,6 +73,7 @@ export class ReviewAccessService {
     );
     return paper;
   }
+
   async grant(
     user: CtxUser,
     conference: ObjectId,
@@ -81,6 +86,7 @@ export class ReviewAccessService {
         throw new Error("Section does not belong to the conference.");
     } else if (!user.access.includes(Access.Admin))
       throw new Error("Only administrators appoint conference coordinators.");
+
     return this.grants.findOneAndUpdate(
       {
         conference,

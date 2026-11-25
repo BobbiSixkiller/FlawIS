@@ -1,6 +1,6 @@
 import Modal from "@/components/modal";
 import { getMe } from "@/app/[lng]/(auth)/actions";
-import UserForm from "@/app/[lng]/(auth)/register/user-form";
+import UserForm from "@/app/[lng]/(auth)/_components/user-form";
 import { translate } from "@/lib/i18n";
 import { getSubdomain } from "@/lib/utilsServer";
 

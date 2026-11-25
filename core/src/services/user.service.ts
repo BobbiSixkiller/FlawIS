@@ -1,3 +1,4 @@
+import { recordNotFound } from "../util/record-not-found";
 import { Service } from "typedi";
 import { Access, User as UserEntity } from "../entitites/User";
 import { signJwt, verifyJwt } from "../util/auth";
@@ -32,6 +33,7 @@ function toUserDTO(doc: DocumentType<UserEntity>) {
         ret.id = ret._id;
         delete ret._id;
       }
+
       delete ret.password;
 
       return ret;
@@ -57,8 +59,11 @@ export class UserService {
 
   async getUser(id: ObjectId) {
     const user = await this.userRepository.findOne({ _id: id });
+
     if (!user) {
-      throw new Error(this.i18nService.translate("notFound", { ns: "user" }));
+      throw recordNotFound(
+        this.i18nService.translate("notFound", { ns: "user" }),
+      );
     }
 
     return toUserDTO(user);
@@ -99,6 +104,7 @@ export class UserService {
     const emailExists = await this.userRepository.findOne({
       email: data.email,
     });
+
     if (emailExists) {
       throw new ArgumentValidationError([
         {
@@ -119,9 +125,11 @@ export class UserService {
     if (hostname?.includes("conferences")) {
       access.push(Access.ConferenceAttendee);
     }
+
     if (hostname.includes("courses")) {
       access.push(Access.CourseAttendee);
     }
+
     if (hostname?.includes("intern")) {
       if (token && token !== "undefined") {
         await this.tokenService.verifyOneTimeToken(token);
@@ -200,10 +208,12 @@ export class UserService {
       });
 
       const payload = ticket.getPayload();
+
       if (payload) {
         // Here you can create a session or JWT for the user
         // For simplicity, we're returning the user payload directly
         let user = await this.userRepository.findOne({ email: payload.email });
+
         if (!user) {
           user = await this.userRepository.create({
             name: payload.name,
@@ -212,6 +222,7 @@ export class UserService {
             access: [Access.ConferenceAttendee, Access.CourseAttendee],
           });
         }
+
         if (!user) {
           throw new Error("User creation failed!");
         }
@@ -268,6 +279,7 @@ export class UserService {
 
   async activateUser(token: string) {
     const user = verifyJwt<CtxUser & { purpose?: string }>(token);
+
     if (!user || user.purpose !== "activation") {
       throw new Error(this.i18nService.translate("invalidActivationToken"));
     }
@@ -276,6 +288,7 @@ export class UserService {
       { _id: user.id, verified: false },
       { verified: true },
     );
+
     if (!activatedUser) {
       throw new Error(this.i18nService.translate("notFound"));
     }
@@ -308,9 +321,11 @@ export class UserService {
   ): Promise<UserDTO> {
     const session = await mongoose.startSession();
     session.startTransaction();
+
     try {
       // 1) authorization
       const isAdmin = ctxUser.access.includes(Access.Admin);
+
       if (!isAdmin && ctxUser.id.toString() !== id.toString()) {
         throw new Error(this.i18nService.translate("401", { ns: "common" }));
       }
@@ -319,6 +334,7 @@ export class UserService {
       const doc = await this.userRepository.findOne({ _id: id }, null, {
         session,
       });
+
       if (!doc) {
         throw new Error(this.i18nService.translate("notFound", { ns: "user" }));
       }
@@ -326,6 +342,7 @@ export class UserService {
       const emailExists = await this.userRepository.findOne({
         email: data.email,
       });
+
       if (emailExists && doc.email !== data.email) {
         throw new ArgumentValidationError([
           {
@@ -364,6 +381,7 @@ export class UserService {
 
   async deleteUser(id: ObjectId): Promise<UserDTO> {
     const deletedDoc = await this.userRepository.findOneAndDelete({ _id: id });
+
     if (!deletedDoc) {
       throw new Error(this.i18nService.translate("notFound", { ns: "user" }));
     }

@@ -1,4 +1,4 @@
-import ResetPasswordForm from "./reset-password-form";
+import ResetPasswordForm from "./_components/reset-password-form";
 import { FormMessage } from "@/components/message";
 import { translate } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

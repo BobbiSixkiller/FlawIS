@@ -6,10 +6,9 @@ import { Button } from "@/components/ui/button";
 import Icon from "@/components/icon";
 import Modal from "@/components/modal";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
-import { redirect } from "next/navigation";
 import CloseButton from "@/components/close-button";
 import Link from "next/link";
-import CourseForm from "../course-form";
+import CourseForm from "../_components/course-form";
 import Spinner from "@/components/spinner";
 
 export default async function CoursePage({
@@ -23,9 +22,6 @@ export default async function CoursePage({
     getCourse({ id }),
     getCourseReachConfig({ courseId: id }),
   ]);
-  if (!course) {
-    redirect("/courses");
-  }
 
   return (
     <div className="space-y-6">

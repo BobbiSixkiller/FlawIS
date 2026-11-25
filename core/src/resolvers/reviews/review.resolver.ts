@@ -27,6 +27,7 @@ import { JSONObject } from "../../util/scalars";
 import { FormFieldInput } from "../types/form/form.types";
 import { FormService } from "../../services/form.service";
 import { ReviewService } from "../../services/reviews/review.service";
+import { sectionGuidanceHtml } from "../../services/reviews/section-guidance";
 import { ReviewAccessService } from "../../services/reviews/access.service";
 import { ActivityService } from "../../services/reviews/activity.service";
 import { toDTO } from "../../util/helpers";
@@ -120,7 +121,9 @@ export class ReviewResolver {
     return settings
       ? {
           ...toDTO(settings),
-          sectionRequirements: settings.sectionRequirements || {},
+          sectionRequirements: sectionGuidanceHtml(
+            settings.sectionRequirements,
+          ),
           questionnaire: settings.form
             ? await this.forms.getForm(settings.form)
             : null,
@@ -130,12 +133,16 @@ export class ReviewResolver {
 
   @Authorized()
   @Mutation(() => ReviewSettings)
-  configureConferenceReviews(
+  async configureConferenceReviews(
     @Ctx() { user }: Context,
     @Arg("conference") conference: ObjectId,
     @Arg("data", () => JSONObject) data: Record<string, unknown>,
   ) {
-    return this.reviews.configure(user!, conference, data);
+    const settings = await this.reviews.configure(user!, conference, data);
+    return {
+      ...toDTO(settings),
+      sectionRequirements: sectionGuidanceHtml(settings.sectionRequirements),
+    };
   }
 
   @Authorized()
@@ -274,10 +281,12 @@ export class ReviewResolver {
     return withOptionalTransaction(undefined, async () => {
       const grant = await this.access.grants.findOne({ _id: id });
       if (!grant) throw new Error("Grant not found.");
+
       if (grant.section)
         await this.access.conference(user!, grant.conference, undefined, true);
       else if (!user!.access.includes("ADMIN" as any))
         throw new Error("Administrator access required.");
+
       await this.access.grants.deleteOne({ _id: id });
       await this.activity.record(
         user!,
@@ -302,11 +311,14 @@ export class ReviewResolver {
       await this.access.conference(user!, conference, undefined, true);
       const convert = (key: string) =>
         ((data[key] || []) as string[]).map((v) => new ObjectId(v));
+
       const participatedSections = convert("participatedSections"),
         guarantorSections = convert("guarantorSections"),
         conflicts = convert("conflicts");
+
       if (!(await this.reviews.reviewers.exists({ _id: reviewer })))
         throw new Error("Reviewer not found.");
+
       if (
         (await new Repository(Submission).countDocuments({
           _id: { $in: conflicts },
@@ -314,7 +326,9 @@ export class ReviewResolver {
         })) !== new Set(conflicts.map(String)).size
       )
         throw new Error("Conflicts must reference this conference.");
+
       const sections = [...participatedSections, ...guarantorSections];
+
       if (
         (await new Repository(Section).countDocuments({
           _id: { $in: sections },
@@ -322,6 +336,7 @@ export class ReviewResolver {
         })) !== new Set(sections.map(String)).size
       )
         throw new Error("Sections must belong to this conference.");
+
       await this.reviews.eligibility.findOneAndUpdate(
         { conference, reviewer },
         { $set: { participatedSections, guarantorSections, conflicts } },
@@ -417,17 +432,21 @@ export class ReviewResolver {
   ) {
     if (submission) await this.access.paper(user!, submission);
     else await this.access.conference(user!, conference, undefined, true);
+
     const events = await this.activity.list(conference, submission, before);
     const safe = [];
+
     for (const event of events) {
       try {
         if (event.submission) await this.access.paper(user!, event.submission);
+
         // MongoDB document serialization omits empty objects; GraphQL requires changes.
         safe.push({ ...toDTO(event), changes: event.changes || {} });
       } catch {
         /* Author conflicts remain hidden in conference timelines. */
       }
     }
+
     return safe;
   }
 

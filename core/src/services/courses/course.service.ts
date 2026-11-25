@@ -1,3 +1,4 @@
+import { recordNotFound } from "../../util/record-not-found";
 import { ObjectId } from "mongodb";
 import {
   AttendanceConnection,
@@ -58,8 +59,11 @@ export class CourseService {
 
   async getCourse(id: ObjectId) {
     const course = await this.courseRepository.findOne({ _id: id });
+
     if (!course) {
-      throw new Error(this.i18nService.translate("notFound", { ns: "course" }));
+      throw recordNotFound(
+        this.i18nService.translate("notFound", { ns: "course" }),
+      );
     }
 
     return toDTO(course);
@@ -67,6 +71,7 @@ export class CourseService {
 
   async getCourseSession(id: ObjectId) {
     const session = await this.courseSessionRepository.findOne({ _id: id });
+
     if (!session) {
       throw new Error("Course session not found!");
     }
@@ -89,6 +94,7 @@ export class CourseService {
     if (data.price > 0 && !data.billing) {
       throw new Error("Paid courses require issuer billing information.");
     }
+
     if (data.price > 0) assertInvoiceIssuerBilling(data.billing);
 
     return withOptionalTransaction(undefined, async (session) => {
@@ -118,6 +124,7 @@ export class CourseService {
     actor: ObjectId,
   ) {
     const current = await this.courseRepository.findOne({ _id: id });
+
     if (!current) {
       throw new Error(this.i18nService.translate("notFound", { ns: "course" }));
     }
@@ -125,22 +132,26 @@ export class CourseService {
     if (data.price > 0 && !data.billing) {
       throw new Error("Paid courses require issuer billing information.");
     }
+
     if (data.price > 0) assertInvoiceIssuerBilling(data.billing);
 
     const didReachConfigChange = reachConfigChanged(
       current.reachCourse,
       reachCourse,
     );
+
     if (didReachConfigChange) {
       const acceptedAttendee = await this.courseAttendeeRepository.exists({
         course: id,
         status: Status.Accepted,
       });
+
       if (acceptedAttendee) {
         throw new Error(
           "Reach 360 configuration cannot be changed after attendees have been accepted.",
         );
       }
+
       if (reachCourse) {
         await this.reach360Service.validateCourse(reachCourse.courseId);
       }
@@ -158,11 +169,13 @@ export class CourseService {
         },
         { session, new: true },
       );
+
       if (!updated) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "course" }),
         );
       }
+
       const registrationForm = await this.formService.createForm(
         formFields,
         updated._id,
@@ -179,6 +192,7 @@ export class CourseService {
       const course = await this.courseRepository.findOne({ _id: id }, null, {
         session,
       });
+
       if (!course) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "course" }),
@@ -224,6 +238,7 @@ export class CourseService {
         { _id: id },
         { session },
       );
+
       if (!deleted) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "course" }),
@@ -266,6 +281,7 @@ export class CourseService {
         { $set: { ...data } },
         { session, new: true },
       );
+
       if (!courseSession) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "course" }),
@@ -294,11 +310,13 @@ export class CourseService {
         },
         { session },
       );
+
       if (!courseSession) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "course" }),
         );
       }
+
       const res = await this.attendanceRecordRepository.deleteMany(
         { session: id },
         { session },
@@ -331,6 +349,7 @@ export class CourseService {
           { $set: data },
           { session, new: true },
         );
+
       if (!attendanceRecord) {
         throw new Error("Attendance record not found!");
       }
@@ -342,6 +361,7 @@ export class CourseService {
         null,
         { session },
       );
+
       if (!courseSession) {
         throw new Error("Course session not found!");
       }
@@ -421,10 +441,12 @@ export class CourseService {
     );
 
     const attendanceRecords: AttendanceRecord[] = [];
+
     for (const session of sessions) {
       const exists = existingRecords.find(
         (record) => record.session.toString() === session.id,
       );
+
       if (exists) {
         attendanceRecords.push(toDTO(exists));
       } else {
@@ -492,10 +514,12 @@ export class CourseService {
           );
 
           const attendanceRecords: AttendanceRecord[] = [];
+
           for (const session of sessions) {
             const exists = existingRecords.find(
               (record) => record.session.toString() === session.id,
             );
+
             if (exists) {
               attendanceRecords.push(toDTO(exists));
             } else {

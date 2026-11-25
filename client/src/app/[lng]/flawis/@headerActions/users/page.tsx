@@ -1,4 +1,4 @@
-import SearchUser from "./search-user";
+import SearchUser from "./_components/search-user";
 
 export default async function HeaderActions({
   params,

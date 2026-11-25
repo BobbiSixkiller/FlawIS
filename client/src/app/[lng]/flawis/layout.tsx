@@ -1,4 +1,4 @@
-import ActivateAccountDialog from "@/app/[lng]/(auth)/activate-account-dialog";
+import ActivateAccountDialog from "@/app/[lng]/(auth)/_components/activate-account-dialog";
 import { getMe } from "../(auth)/actions";
 import SessionPolling from "@/components/session-polling";
 import { Access } from "@/lib/graphql/generated/graphql";
@@ -65,6 +65,7 @@ export default async function DashboardLayout({
   const isAdmin = Boolean(user?.access.includes(Access.Admin));
   const canManageLibrary =
     isAdmin || Boolean(reviewContext?.scopes.some((s) => !s.section));
+
   if (!user || (!isAdmin && !reviewContext?.scopes.length)) {
     redirect("/logout");
   }

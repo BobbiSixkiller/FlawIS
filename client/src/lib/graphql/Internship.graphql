@@ -137,6 +137,7 @@ query interns(
 
 query intern($id: ObjectId!) {
   intern(id: $id) {
+    internship
     ...Application
   }
 }

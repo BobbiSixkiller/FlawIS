@@ -1,8 +1,8 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import { getCourse } from "@/app/[lng]/flawis/courses/[id]/actions";
-import CourseRegistrationForm from "@/app/[lng]/flawis/courses/[id]/course-registration-form";
+import CourseRegistrationForm from "@/app/[lng]/flawis/courses/[id]/_components/course-registration-form";
 import Modal from "@/components/modal";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export default async function InterceptingModal({
   params,
@@ -11,9 +11,7 @@ export default async function InterceptingModal({
 }) {
   const { id } = await params;
   const course = await getCourse({ id });
-  if (!course) {
-    return notFound();
-  }
+
   if (course && course.attending) {
     return redirect(`/${id}`);
   }

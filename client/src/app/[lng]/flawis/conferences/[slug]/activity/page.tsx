@@ -2,6 +2,7 @@ import { getConference } from "../../actions";
 import { getActivity } from "@/lib/reviews/actions";
 import ActivityTimeline from "@/app/[lng]/flawis/conferences/[slug]/_components/activity-timeline";
 export const dynamic = "force-dynamic";
+
 export default async function ActivityPage({
   params,
 }: {
@@ -9,7 +10,6 @@ export default async function ActivityPage({
 }) {
   const { slug, lng } = await params;
   const conference = await getConference(slug);
-  if (!conference) return null;
   const events = await getActivity(conference.id);
   return (
     <div className="flex flex-col gap-5">

@@ -920,7 +920,7 @@ export type InternQueryVariables = Exact<{
 }>;
 
 
-export type InternQuery = { intern: { id: string, organization: string, fileUrls: Array<string>, organizationFeedbackUrl: string | null, status: Status, semester: Semester | null, createdAt: string, updatedAt: string, user: { id: string, name: string, email: string, studyProgramme: StudyProgramme, telephone: string, avatarUrl: string | null, address: { street: string, city: string, postal: string, country: string } } } };
+export type InternQuery = { intern: { internship: string, id: string, organization: string, fileUrls: Array<string>, organizationFeedbackUrl: string | null, status: Status, semester: Semester | null, createdAt: string, updatedAt: string, user: { id: string, name: string, email: string, studyProgramme: StudyProgramme, telephone: string, avatarUrl: string | null, address: { street: string, city: string, postal: string, country: string } } } };
 
 export type CreateInternMutationVariables = Exact<{
   fileUrls: Array<string | null | undefined> | string;
@@ -4744,6 +4744,7 @@ fragment Application on Intern {
 export const InternDocument = new TypedDocumentString(`
     query intern($id: ObjectId!) {
   intern(id: $id) {
+    internship
     ...Application
   }
 }

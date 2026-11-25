@@ -1,6 +1,6 @@
 import { Trans } from "react-i18next/TransWithoutContext";
-import GoogleSignIn from "../google-signin";
-import UserForm from "./user-form";
+import GoogleSignIn from "../_components/google-signin";
+import UserForm from "../_components/user-form";
 import { translate } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { FormMessage } from "@/components/message";

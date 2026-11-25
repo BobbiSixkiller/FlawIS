@@ -1,3 +1,4 @@
+import { recordNotFound } from "../../util/record-not-found";
 import { Service } from "typedi";
 import { Intern, Semester, Status } from "../../entitites/Internship";
 import { InternArgs } from "../../resolvers/types/internship.types";
@@ -65,6 +66,7 @@ export class InternService {
       "user._id": userId,
       internship: internshipId,
     });
+
     if (!intern) {
       throw new Error(this.i18nService.translate("notFound", { ns: "intern" }));
     }
@@ -92,6 +94,7 @@ export class InternService {
 
     try {
       const user = await this.userService.getUser(ctxUser.id);
+
       if (!user.organization || !user.telephone || !user.studyProgramme) {
         throw new Error(this.i18nService.translate("user", { ns: "intern" }));
       }
@@ -187,6 +190,7 @@ export class InternService {
         { status },
         session,
       );
+
       if (!intern) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "intern" }),
@@ -244,11 +248,13 @@ export class InternService {
         { $set: { fileUrls, semester } },
         session,
       );
+
       if (!intern) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "intern" }),
         );
       }
+
       await session.commitTransaction();
 
       return toDTO(intern);
@@ -272,6 +278,7 @@ export class InternService {
     if (!isAdmin && !isOwningStudent) {
       throw new Error("Not allowed!");
     }
+
     if (isAdmin && existingIntern.status !== Status.Rejected) {
       throw new Error(
         this.i18nService.translate("deleteRejectedOnly", { ns: "intern" }),
@@ -286,12 +293,15 @@ export class InternService {
         { _id: id },
         { session },
       );
+
       if (!intern) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "intern" }),
         );
       }
+
       await this.minioService.deleteFiles(intern.fileUrls);
+
       if (intern.organizationFeedbackUrl) {
         await this.minioService.deleteFiles([intern.organizationFeedbackUrl]);
       }
@@ -327,11 +337,13 @@ export class InternService {
         { organizationFeedbackUrl: fileUrl },
         session,
       );
+
       if (!intern) {
         throw new Error(
           this.i18nService.translate("notFound", { ns: "intern" }),
         );
       }
+
       await session.commitTransaction();
 
       return toDTO(intern);
@@ -351,6 +363,7 @@ export class InternService {
       status: Status.Applied,
       createdAt: { $gte: startDate, $lte: endDate },
     });
+
     if (count > 0) {
       console.log("Sending notifications to Dominika and Matus");
       const admins = await this.userRepository.findAll({
@@ -411,8 +424,11 @@ export class InternService {
 
   private async getInternOrThrow(id: ObjectId) {
     const intern = await this.internRepository.findOne({ _id: id });
+
     if (!intern) {
-      throw new Error(this.i18nService.translate("notFound", { ns: "intern" }));
+      throw recordNotFound(
+        this.i18nService.translate("notFound", { ns: "intern" }),
+      );
     }
 
     return intern;

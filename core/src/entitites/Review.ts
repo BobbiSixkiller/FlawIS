@@ -5,6 +5,8 @@ import { Field, Int, ObjectType } from "type-graphql";
 import { Form } from "./Form";
 import { JSONObject } from "../util/scalars";
 
+export type SectionRequirement = string | { html: string };
+
 @ObjectType()
 @Index({ email: 1 }, { unique: true })
 export class Reviewer extends TimeStamps {
@@ -63,7 +65,7 @@ export class ReviewSettings extends TimeStamps {
 
   @Field(() => JSONObject)
   @Property({ type: () => Object, allowMixed: Severity.ALLOW, default: {} })
-  sectionRequirements: Record<string, string>;
+  sectionRequirements: Record<string, SectionRequirement>;
 
   @Field() @Property({ default: false }) remindersEnabled: boolean;
   @Field() @Property({ default: "" }) instructions: string;

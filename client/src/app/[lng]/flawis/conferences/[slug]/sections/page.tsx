@@ -8,7 +8,7 @@ import {
 } from "@/lib/graphql/generated/graphql";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
-import SectionForm from "./section-form";
+import SectionForm from "./_components/section-form";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import Link from "next/link";
 

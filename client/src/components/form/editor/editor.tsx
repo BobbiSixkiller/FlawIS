@@ -28,6 +28,7 @@ interface EditorProps extends AriaAttributes {
   className?: string;
   compact?: boolean;
 }
+
 export default function TiptapEditor({
   className,
   value,
@@ -87,12 +88,14 @@ export default function TiptapEditor({
     }),
     [editor],
   );
+
   useEffect(() => {
     if (editor && editor.getHTML() !== (value ?? ""))
       editor.commands.setContent(value ?? "", { emitUpdate: false });
   }, [editor, value]);
+
   useEffect(() => {
-    editor?.setEditable(!disabled);
+    editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
 
   if (!editor) {

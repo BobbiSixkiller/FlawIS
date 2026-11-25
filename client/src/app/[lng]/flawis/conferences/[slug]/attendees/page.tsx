@@ -1,5 +1,5 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
-import ListAttendees from "./list-attendees";
+import ListAttendees from "./_components/list-attendees";
 import { getAttendees } from "./actions";
 import { getConference } from "../../actions";
 

@@ -1,21 +1,21 @@
+import { notFound } from "next/navigation";
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import Heading from "@/components/heading";
 import DownloadInvoiceButton from "@/components/download-invoice-button";
 import { InvoiceOwnerType } from "@/lib/graphql/generated/graphql";
 import Icon from "@/components/icon";
-import { redirect } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/utilsClient";
 import { cn } from "@/lib/utils";
-import RemoveAuthorForm from "./remove-author-form";
+import RemoveAuthorForm from "./_components/remove-author-form";
 import { deleteAttendee, getAttendee } from "./actions";
 import CloseButton from "@/components/close-button";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
-import ImpersonateForm from "@/app/[lng]/flawis/users/[id]/impersonate-form";
-import UpdateInvoiceForm from "./invoice-form";
+import ImpersonateForm from "@/app/[lng]/flawis/users/[id]/_components/impersonate-form";
+import UpdateInvoiceForm from "./_components/invoice-form";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import { getConference } from "@/app/[lng]/flawis/conferences/actions";
-import SubmissionForm from "@/app/[lng]/conferences/[slug]/submission-form";
+import SubmissionForm from "@/app/[lng]/conferences/[slug]/_components/submission-form";
 import { translate } from "@/lib/i18n";
 import {
   Tooltip,
@@ -30,9 +30,8 @@ export default async function AttendeePage({
 }) {
   const { id, lng, slug } = await params;
   const attendee = await getAttendee(id);
-  if (!attendee) {
-    redirect(`/conferences/${slug}/attendees`);
-  }
+  if (attendee.conference.slug !== slug) notFound();
+
   const { t } = await translate(lng, "conferences");
   const conference = await getConference(slug);
 

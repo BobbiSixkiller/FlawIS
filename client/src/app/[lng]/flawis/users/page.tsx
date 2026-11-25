@@ -1,12 +1,12 @@
 import Heading from "@/components/heading";
 import { getUsers } from "./actions";
-import ListUsers from "./list-users";
+import ListUsers from "./_components/list-users";
 import Icon from "@/components/icon";
 import { translate } from "@/lib/i18n";
 import Modal from "@/components/modal";
 import ModalTrigger from "@/components/modal-trigger";
-import UserForm from "../../(auth)/register/user-form";
-import RegistrationInviteForm from "./registration-invite-form";
+import UserForm from "../../(auth)/_components/user-form";
+import RegistrationInviteForm from "./_components/registration-invite-form";
 import { Access, UsersQueryVariables } from "@/lib/graphql/generated/graphql";
 import UrlFilter from "@/components/url-filter";
 

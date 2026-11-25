@@ -1,4 +1,3 @@
-"use client";
 import { type AriaAttributes, type ReactNode, type Ref, useId } from "react";
 import {
   Field,
@@ -11,6 +10,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+
 export function FieldControl({
   label,
   hint,
@@ -38,6 +38,7 @@ export function FieldControl({
     </Field>
   );
 }
+
 export function ErrorAlert({ message }: { message: string }) {
   return message ? (
     <Alert variant="destructive">
@@ -47,6 +48,7 @@ export function ErrorAlert({ message }: { message: string }) {
     </Alert>
   ) : null;
 }
+
 export function SelectControl({
   id,
   value,

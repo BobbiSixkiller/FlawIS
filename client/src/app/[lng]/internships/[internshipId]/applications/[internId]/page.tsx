@@ -1,6 +1,6 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import { Status } from "@/lib/graphql/generated/graphql";
-import { Application } from "../../application";
+import { Application } from "../../_components/application";
 import { translate } from "@/lib/i18n";
 import {
   Tooltip,
@@ -12,9 +12,8 @@ import CloseButton from "@/components/close-button";
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
 import Modal from "@/components/modal";
-import ChangeStatusForm from "@/app/[lng]/flawis/internships/[internshipId]/applications/[internId]/change-status-form";
-import CertificateForm from "./certificate-form";
-import { redirect } from "next/navigation";
+import ChangeStatusForm from "@/app/[lng]/flawis/internships/[internshipId]/applications/[internId]/_components/change-status-form";
+import CertificateForm from "./_components/certificate-form";
 import { changeInternStatus } from "@/app/[lng]/flawis/internships/[internshipId]/applications/[internId]/actions";
 
 export default async function InternPage({
@@ -24,10 +23,7 @@ export default async function InternPage({
 }) {
   const { internId, internshipId, lng } = await params;
   const { t } = await translate(lng, ["internships", "common"]);
-  const intern = await getIntern(internId);
-  if (!intern) {
-    return redirect(`/${internshipId}/applications`);
-  }
+  const intern = await getIntern(internId, internshipId);
 
   const statusDialogId = (status: Status) => "status-" + status;
   const certificateDialogId = "create-certificate";

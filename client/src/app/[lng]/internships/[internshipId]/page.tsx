@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { deleteIntern, deleteInternship, getInternship } from "./actions";
-import { notFound } from "next/navigation";
 import { Status } from "@/lib/graphql/generated/graphql";
-import { Application } from "./application";
+import { Application } from "./_components/application";
 import BackButton from "@/components/back-button";
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/modal";
-import InternshipForm from "../internship-form";
+import InternshipForm from "../_components/internship-form";
 import { translate } from "@/lib/i18n";
-import ApplicationForm from "./application-form";
+import ApplicationForm from "./_components/application-form";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import { getOptionalViewer } from "@/lib/optionalViewer";
-import { getInternshipAccess, isObjectId } from "@/lib/internshipAccess";
+import { getInternshipAccess } from "@/lib/internshipAccess";
 import { loginHref, logoutHref } from "@/lib/authRedirect";
 import { cookies } from "next/headers";
 
@@ -24,18 +23,11 @@ export default async function InternshipPage({
 }) {
   const { internshipId, lng } = await params;
 
-  if (!isObjectId(internshipId)) {
-    notFound();
-  }
-
   const [internship, user, cookieStore] = await Promise.all([
     getInternship(internshipId),
     getOptionalViewer(),
     cookies(),
   ]);
-  if (!internship) {
-    notFound();
-  }
 
   const access = getInternshipAccess(user, internship.user);
   const detailHref = `/${internshipId}`;

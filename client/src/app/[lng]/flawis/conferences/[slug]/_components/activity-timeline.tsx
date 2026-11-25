@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { localizedText as tr } from "@/lib/i18n/text";
 import { ErrorAlert } from "@/components/form/field-controls";
+
 export default function ActivityTimeline({
   initial,
   conference,
@@ -22,11 +23,13 @@ export default function ActivityTimeline({
   const [more, setMore] = useState(initial.length === 100);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
+
   const formatter = new Intl.DateTimeFormat(lng === "en" ? "en-GB" : "sk-SK", {
     dateStyle: "medium",
     timeStyle: "medium",
     timeZone: "Europe/Bratislava",
   });
+
   return (
     <div className="flex flex-col gap-4">
       <ErrorAlert message={error} />
@@ -92,6 +95,7 @@ export default function ActivityTimeline({
           onClick={() =>
             start(async () => {
               setError("");
+
               try {
                 const next = await getActivity(
                   conference,

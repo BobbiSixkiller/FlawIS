@@ -4,8 +4,7 @@ import { getConference } from "../../actions";
 import Icon from "@/components/icon";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
-import { redirect } from "next/navigation";
-import TicketForm from "./ticket-form";
+import TicketForm from "./_components/ticket-form";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import { deleteTicket } from "./actions";
 
@@ -16,9 +15,6 @@ export default async function TicketsPage({
 }) {
   const { lng, slug } = await params;
   const conference = await getConference(slug);
-  if (!conference) {
-    redirect("/conferences");
-  }
 
   const newTicketDialogId = "new-ticket";
   const updateTicketDialogId = (id: string) => `update-ticket-${id}`;

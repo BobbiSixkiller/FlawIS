@@ -1,3 +1,4 @@
+import { recordNotFound } from "../../util/record-not-found";
 import { Service } from "typedi";
 import { ObjectId } from "mongodb";
 import {
@@ -19,17 +20,17 @@ export class InternshipService {
   constructor(
     private readonly internshipRepository: InternshipRepository,
     private readonly i18nService: I18nService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
   ) {}
 
   async getInternships(
     args: InternshipArgs,
-    ctxUser: CtxUser | null
+    ctxUser: CtxUser | null,
   ): Promise<InternshipConnection> {
     try {
       const connection = await this.internshipRepository.paginatedInternships(
         args,
-        ctxUser
+        ctxUser,
       );
 
       return {
@@ -43,7 +44,7 @@ export class InternshipService {
                   description: sanitizeRichText(edge.node.description),
                 },
               }
-            : edge
+            : edge,
         ),
       };
     } catch (error: any) {
@@ -53,9 +54,10 @@ export class InternshipService {
 
   async getInternship(id: ObjectId, ctxUser: CtxUser | null = null) {
     const internship = await this.internshipRepository.findOne({ _id: id });
+
     if (!internship) {
-      throw new Error(
-        this.i18nService.translate("notFound", { ns: "internship" })
+      throw recordNotFound(
+        this.i18nService.translate("notFound", { ns: "internship" }),
       );
     }
 
@@ -66,8 +68,8 @@ export class InternshipService {
       ctxUser?.id.toString() !== internship.user.toString();
 
     if (isNonOwningOrganization) {
-      throw new Error(
-        this.i18nService.translate("notFound", { ns: "internship" })
+      throw recordNotFound(
+        this.i18nService.translate("notFound", { ns: "internship" }),
       );
     }
 
@@ -86,6 +88,7 @@ export class InternshipService {
     }
 
     const user = await this.userService.getUser(ctxUser.id);
+
     if (!user.organization) {
       throw new Error("User has to have organization defined!");
     }
@@ -102,7 +105,7 @@ export class InternshipService {
   async updateInternship(
     data: InternshipInput,
     id: ObjectId,
-    ctxUser: CtxUser
+    ctxUser: CtxUser,
   ) {
     const session = await mongoose.startSession();
     session.startTransaction();
@@ -118,11 +121,12 @@ export class InternshipService {
             description: sanitizeRichText(data.description),
           },
         },
-        { session }
+        { session },
       );
+
       if (!internship) {
         throw new Error(
-          this.i18nService.translate("notFound", { ns: "internship" })
+          this.i18nService.translate("notFound", { ns: "internship" }),
         );
       }
 
@@ -145,9 +149,10 @@ export class InternshipService {
     const internship = await this.internshipRepository.findOneAndDelete({
       _id: id,
     });
+
     if (!internship) {
       throw new Error(
-        this.i18nService.translate("notFound", { ns: "internship" })
+        this.i18nService.translate("notFound", { ns: "internship" }),
       );
     }
 
@@ -159,9 +164,10 @@ export class InternshipService {
 
   async assertCanManageInternship(id: ObjectId, ctxUser: CtxUser) {
     const internship = await this.internshipRepository.findOne({ _id: id });
+
     if (!internship) {
       throw new Error(
-        this.i18nService.translate("notFound", { ns: "internship" })
+        this.i18nService.translate("notFound", { ns: "internship" }),
       );
     }
 

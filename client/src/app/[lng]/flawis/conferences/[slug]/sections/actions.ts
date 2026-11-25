@@ -1,5 +1,7 @@
 "use server";
 
+import { requireRouteRecord } from "@/lib/graphql/route-record";
+
 import {
   ConferenceSectionsDocument,
   ConferenceSectionsQueryVariables,
@@ -16,11 +18,7 @@ export async function conferenceSections(
   vars: ConferenceSectionsQueryVariables,
 ) {
   const res = await executeGqlFetch(ConferenceSectionsDocument, vars);
-  if (res.errors) {
-    console.log(res.errors[0]);
-  }
-
-  return res.data?.conference;
+  return requireRouteRecord(res, "conference");
 }
 
 export async function createSection(vars: CreateSectionMutationVariables) {

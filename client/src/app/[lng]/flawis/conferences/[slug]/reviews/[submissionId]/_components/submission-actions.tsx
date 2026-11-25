@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FieldControl, ErrorAlert } from "@/components/form/field-controls";
+import RichTextHelp from "@/components/form/rich-text-help";
 import { formatDate } from "@/lib/date";
 import {
   AnswerFields,
@@ -657,11 +658,14 @@ export default function SubmissionActionDialog({
             <>
               <Alert>
                 <AlertDescription>
-                  {detail.requirements ||
+                  {detail.requirements ? (
+                    <RichTextHelp html={detail.requirements} />
+                  ) : (
                     t(
                       "Skontrolujte formálne požiadavky a odstránenie identity autorov z anonymizovanej kópie.",
                       "Check manuscript requirements and removal of author identities from the anonymous copy.",
-                    )}
+                    )
+                  )}
                 </AlertDescription>
               </Alert>
               <TextField

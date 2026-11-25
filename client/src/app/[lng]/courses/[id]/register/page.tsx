@@ -1,7 +1,7 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import { getCourse } from "@/app/[lng]/flawis/courses/[id]/actions";
-import CourseRegistrationForm from "@/app/[lng]/flawis/courses/[id]/course-registration-form";
-import { notFound, redirect } from "next/navigation";
+import CourseRegistrationForm from "@/app/[lng]/flawis/courses/[id]/_components/course-registration-form";
+import { redirect } from "next/navigation";
 
 export default async function RegisterPage({
   params,
@@ -10,9 +10,7 @@ export default async function RegisterPage({
 }) {
   const { id } = await params;
   const course = await getCourse({ id });
-  if (!course) {
-    return notFound();
-  }
+
   if (course.attending || new Date(course.registrationEnd) < new Date()) {
     return redirect(`/${id}`);
   }

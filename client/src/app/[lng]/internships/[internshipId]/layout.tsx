@@ -4,11 +4,7 @@ import TabMenu from "@/components/tab-menu";
 import { getInternship } from "./actions";
 import { translate } from "@/lib/i18n";
 import { getOptionalViewer } from "@/lib/optionalViewer";
-import {
-  getInternshipAccess,
-  isObjectId,
-} from "@/lib/internshipAccess";
-import { notFound } from "next/navigation";
+import { getInternshipAccess } from "@/lib/internshipAccess";
 
 export default async function InternshipLayout({
   children,
@@ -19,18 +15,10 @@ export default async function InternshipLayout({
 }) {
   const { internshipId, lng } = await params;
 
-  if (!isObjectId(internshipId)) {
-    notFound();
-  }
-
   const [user, internship] = await Promise.all([
     getOptionalViewer(),
     getInternship(internshipId),
   ]);
-
-  if (!internship) {
-    notFound();
-  }
 
   const access = getInternshipAccess(user, internship.user);
 

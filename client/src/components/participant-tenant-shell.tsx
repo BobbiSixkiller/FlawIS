@@ -2,7 +2,7 @@ import AccountMenu from "@/components/account-menu";
 import TopBar from "@/components/top-bar";
 import { ReactNode } from "react";
 
-import ActivateAccountDialog from "@/app/[lng]/(auth)/activate-account-dialog";
+import ActivateAccountDialog from "@/app/[lng]/(auth)/_components/activate-account-dialog";
 import Avatar from "@/components/avatar";
 import LngSwitcher from "@/components/lng-switcher";
 import Logo from "@/components/logo";

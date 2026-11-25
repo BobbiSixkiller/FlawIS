@@ -4,10 +4,10 @@ import CloseButton from "@/components/close-button";
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
 import Modal from "@/components/modal";
-import CourseSessionForm from "../course-session-form";
+import CourseSessionForm from "../_components/course-session-form";
 import { getCourseAttendance } from "./actions";
 import { getCourse } from "../actions";
-import { AttendanceTable } from "./attendance-table";
+import { AttendanceTable } from "./_components/attendance-table";
 import ExportButton from "@/components/export-button";
 
 export default async function AttendancePage({

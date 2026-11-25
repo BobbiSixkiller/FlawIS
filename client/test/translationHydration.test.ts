@@ -8,7 +8,7 @@ import userEvent from "@testing-library/user-event";
 import { createInstance, type i18n } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import LoginForm from "../src/app/[lng]/(auth)/login/login-form";
+import LoginForm from "../src/app/[lng]/(auth)/login/_components/login-form";
 import ThemeToggler from "../src/components/theme-toggler";
 import { ThemeContext } from "../src/hooks/use-theme-preference";
 import loginEn from "../src/lib/i18n/locales/en/login.json";
@@ -34,20 +34,37 @@ async function translations(lng: string) {
 }
 
 function fixture(instance: i18n, lng: string) {
-  return createElement(I18nextProvider, { i18n: instance },
-    createElement(PathParamsContext.Provider, { value: { lng } },
-      createElement(ThemeContext.Provider, {
-        value: { preference: "light", pending: false, setPreference() {} },
-      },
-      createElement(ThemeToggler, { lng }),
-      createElement(LoginForm, { lng })),
+  return createElement(
+    I18nextProvider,
+    { i18n: instance },
+    createElement(
+      PathParamsContext.Provider,
+      { value: { lng } },
+      createElement(
+        ThemeContext.Provider,
+        {
+          value: { preference: "light", pending: false, setPreference() {} },
+        },
+        createElement(ThemeToggler, { lng }),
+        createElement(LoginForm, { lng }),
+      ),
     ),
   );
 }
 
 const labels = {
-  en: { password: "Password", submit: "Sign in", theme: "Theme: Light", required: "This is a required field!" },
-  sk: { password: "Heslo", submit: "Prihlásiť", theme: "Motív: Svetlý", required: "Povinné pole!" },
+  en: {
+    password: "Password",
+    submit: "Sign in",
+    theme: "Theme: Light",
+    required: "This is a required field!",
+  },
+  sk: {
+    password: "Heslo",
+    submit: "Prihlásiť",
+    theme: "Motív: Svetlý",
+    required: "Povinné pole!",
+  },
 };
 
 for (const lng of ["en", "sk"] as const) {
@@ -61,11 +78,17 @@ for (const lng of ["en", "sk"] as const) {
 
     await instance.changeLanguage(lng === "en" ? "sk" : "en");
     const errors: unknown[] = [];
-    context.mock.method(console, "error", (...args: unknown[]) => { errors.push(args); });
+
+    context.mock.method(console, "error", (...args: unknown[]) => {
+      errors.push(args);
+    });
+
     const view = render(fixture(instance, lng), {
       container,
       hydrate: true,
-      onRecoverableError: (error) => { errors.push(error); },
+      onRecoverableError: (error) => {
+        errors.push(error);
+      },
     });
 
     await waitFor(() => assert.equal(instance.resolvedLanguage, lng));
@@ -76,9 +99,14 @@ for (const lng of ["en", "sk"] as const) {
     assert.equal(document.documentElement.lang, lng);
     assert.equal(document.documentElement.dir, "ltr");
 
-    await userEvent.setup().click(view.getByRole("button", { name: labels[lng].submit }));
+    await userEvent
+      .setup()
+      .click(view.getByRole("button", { name: labels[lng].submit }));
     assert.ok(await view.findByText(labels[lng].required));
-    assert.equal(container.querySelector('[aria-invalid="true"]'), document.activeElement);
+    assert.equal(
+      container.querySelector('[aria-invalid="true"]'),
+      document.activeElement,
+    );
   });
 }
 

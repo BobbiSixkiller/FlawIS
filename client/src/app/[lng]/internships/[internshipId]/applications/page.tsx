@@ -1,12 +1,9 @@
 import { getMe } from "@/app/[lng]/(auth)/actions";
 import { getInterns } from "./actions";
-import ListInterns from "./list-interns";
-import {
-  InternsQueryVariables,
-  Status,
-} from "@/lib/graphql/generated/graphql";
+import ListInterns from "./_components/list-interns";
+import { InternsQueryVariables, Status } from "@/lib/graphql/generated/graphql";
 import { getInternship } from "../actions";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getInternshipAccess } from "@/lib/internshipAccess";
 
 export default async function ApplicationsPage({
@@ -19,11 +16,9 @@ export default async function ApplicationsPage({
     getMe(),
     getInternship(internshipId),
   ]);
-  if (!internship) {
-    notFound();
-  }
 
   const access = getInternshipAccess(user, internship.user);
+
   if (!access.canManage) {
     redirect(`/${internshipId}`);
   }
@@ -38,5 +33,6 @@ export default async function ApplicationsPage({
 
   const initialData = await getInterns(vars);
 
+  // eslint-disable-next-line flawis/server-route-composition -- The entire view is an infinite-scrolling application list with client-owned pagination.
   return <ListInterns initialData={initialData} vars={vars} hrefBase="" />;
 }

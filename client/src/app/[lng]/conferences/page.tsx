@@ -19,15 +19,13 @@ export default async function Conferences({
   return (
     <div className="flex flex-col gap-6">
       <Heading heading={t("heading")} subHeading={t("subheading")} lng={lng} />
-      {initialData ? (
-        <OfferingList
-          kind="conference"
-          vars={vars}
-          initialData={initialData}
-          hrefBase=""
-          lng={lng}
-        />
-      ) : null}
+      <OfferingList
+        kind="conference"
+        vars={vars}
+        initialData={initialData}
+        hrefBase=""
+        lng={lng}
+      />
     </div>
   );
 }

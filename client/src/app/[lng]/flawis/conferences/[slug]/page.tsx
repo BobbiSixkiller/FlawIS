@@ -7,7 +7,7 @@ import { displayDate } from "@/lib/utilsClient";
 import DynamicImage from "@/components/dynamic-image";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
-import UpdateDatesForm from "./update-dates-form";
+import UpdateDatesForm from "./_components/update-dates-form";
 import { redirect } from "next/navigation";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import { deleteConference } from "./actions";
@@ -18,12 +18,11 @@ export default async function ConferencePage({
   params: Promise<{ slug: string; lng: string }>;
 }) {
   const { lng, slug } = await params;
-  if (!(await getReviewContext()).isAdmin)
-    redirect(`/conferences/${slug}/reviews`);
-  const conference = await getConference(slug);
-  if (!conference) {
-    redirect("/conferences");
-  }
+  const [context, conference] = await Promise.all([
+    getReviewContext(),
+    getConference(slug),
+  ]);
+  if (!context.isAdmin) redirect(`/conferences/${slug}/reviews`);
 
   const updateDatesDialogId = "update-dates";
   const deleteConfDialogId = "delete-conference";

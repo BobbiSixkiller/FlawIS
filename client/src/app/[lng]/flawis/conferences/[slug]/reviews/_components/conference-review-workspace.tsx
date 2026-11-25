@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -6,7 +7,6 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Empty,
   EmptyHeader,
@@ -31,18 +31,18 @@ import { label, stage, type Queue, type QueueRow } from "@/lib/reviews/types";
 export { bratislavaDeadline } from "@/lib/reviews/ux";
 
 export default function ConferenceReviewWorkspace({
+  heading,
   initial,
   slug,
   sections,
-  enabled,
-  canConfigure,
+  notice,
   lng,
 }: {
+  heading: ReactNode;
   initial: Queue;
   slug: string;
   sections: { value: string; label: string }[];
-  enabled: boolean;
-  canConfigure: boolean;
+  notice: ReactNode;
   lng: string;
 }) {
   const t = tr(lng);
@@ -73,14 +73,7 @@ export default function ConferenceReviewWorkspace({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            {t("Recenzné konanie", "Submission reviews")}
-          </h1>
-          <p className="text-muted-foreground">
-            {initial.totalCount} {t("príspevkov", "submissions")}
-          </p>
-        </div>
+        {heading}
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -91,21 +84,7 @@ export default function ConferenceReviewWorkspace({
           </Button>
         </div>
       </div>
-      {!enabled && (
-        <Alert>
-          <AlertDescription>
-            {t(
-              "Recenzovanie zatiaľ nie je povolené.",
-              "Reviews are not enabled yet.",
-            )}{" "}
-            {canConfigure && (
-              <Link href={`/conferences/${slug}/review-settings`}>
-                {t("Otvoriť nastavenia", "Open settings")}
-              </Link>
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
+      {notice}
       <ErrorAlert message={error} />
       {selection.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">

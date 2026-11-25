@@ -1,7 +1,7 @@
 import Heading from "@/components/heading";
 import CloseButton from "@/components/close-button";
 import { fetchCategories } from "../actions";
-import CategoriesManager from "./categories-manager";
+import CategoriesManager from "./_components/categories-manager";
 
 export default async function CategoriesPage({
   params,

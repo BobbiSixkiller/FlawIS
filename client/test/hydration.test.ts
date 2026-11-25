@@ -34,6 +34,7 @@ async function environment(lng: string) {
 
 test("header search stays disabled in server markup and opens on its first hydrated click", async () => {
   const Environment = await environment("en");
+
   const fixture = createElement(
     Environment,
     null,
@@ -44,6 +45,7 @@ test("header search stays disabled in server markup and opens on its first hydra
       onOptionSelect: () => {},
     }),
   );
+
   const container = document.createElement("div");
   document.body.append(container);
   container.innerHTML = renderToString(fixture);
@@ -54,6 +56,7 @@ test("header search stays disabled in server markup and opens on its first hydra
     baseElement: document.body,
     hydrate: true,
   });
+
   const trigger = view.getByRole("button", { name: "Find reviewers" });
   assert.equal((trigger as HTMLButtonElement).disabled, false);
   await userEvent.setup().click(trigger);
@@ -69,10 +72,12 @@ test("header search stays disabled in server markup and opens on its first hydra
 for (const lng of ["en", "sk"]) {
   test(`reviewer toolbar stays disabled until hydration and the first Add click opens the form (${lng})`, async () => {
     const Environment = await environment(lng);
+
     const fixture = createElement(
       Environment,
       null,
       createElement(ReviewerDirectory, {
+        heading: createElement("h1", null, "Reviewers"),
         initial: {
           rows: [],
           totalCount: 0,
@@ -84,6 +89,7 @@ for (const lng of ["en", "sk"]) {
         lng,
       }),
     );
+
     const container = document.createElement("div");
     document.body.append(container);
     container.innerHTML = renderToString(fixture);
@@ -96,9 +102,11 @@ for (const lng of ["en", "sk"]) {
       baseElement: document.body,
       hydrate: true,
     });
+
     const add = view.getByRole("button", {
       name: lng === "en" ? "Add reviewer" : "Pridať recenzenta",
     });
+
     assert.equal((add as HTMLButtonElement).disabled, false);
     await userEvent.setup().click(add);
     assert.ok(view.getByRole("dialog"));

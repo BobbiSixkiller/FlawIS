@@ -1,11 +1,9 @@
+import { recordNotFound } from "../../util/record-not-found";
 import { ObjectId } from "mongodb";
 import { ArgumentValidationError } from "type-graphql";
 import { Service } from "typedi";
 
-import {
-  Conference,
-  Ticket,
-} from "../../entitites/Conference";
+import { Conference, Ticket } from "../../entitites/Conference";
 import { AttendeeRepository } from "../../repositories/conferenceAttendee.repository";
 import { ConferenceRepository } from "../../repositories/conference.repository";
 import { SectionRepository } from "../../repositories/section.repository";
@@ -134,15 +132,13 @@ export class ConferenceService {
   }
 
   private throwNotFound(): never {
-    throw new Error(
+    throw recordNotFound(
       this.i18nService.translate("notFound", { ns: "conference" }),
     );
   }
 
   private throwTicketNotFound(): never {
-    throw new Error(
-      this.i18nService.translate("notFound", { ns: "ticket" }),
-    );
+    throw new Error(this.i18nService.translate("notFound", { ns: "ticket" }));
   }
 
   private async assertUniqueConference(data: ConferenceInput) {
@@ -157,24 +153,17 @@ export class ConferenceService {
     ]);
 
     if (skNameExists) {
-      this.throwNameExists(
-        "translations.sk.name",
-        data.translations.sk.name,
-      );
+      this.throwNameExists("translations.sk.name", data.translations.sk.name);
     }
+
     if (enNameExists) {
-      this.throwNameExists(
-        "translations.en.name",
-        data.translations.en.name,
-      );
+      this.throwNameExists("translations.en.name", data.translations.en.name);
     }
+
     if (slugExists) this.throwSlugExists(data.slug);
   }
 
-  private rethrowDuplicateConference(
-    error: unknown,
-    data: ConferenceInput,
-  ) {
+  private rethrowDuplicateConference(error: unknown, data: ConferenceInput) {
     if (!error || typeof error !== "object") return;
     const duplicate = error as DuplicateKeyError;
     if (duplicate.code !== 11000) return;
@@ -183,18 +172,15 @@ export class ConferenceService {
       ...duplicate.keyPattern,
       ...duplicate.keyValue,
     };
+
     if (fields["translations.sk.name"] !== undefined) {
-      this.throwNameExists(
-        "translations.sk.name",
-        data.translations.sk.name,
-      );
+      this.throwNameExists("translations.sk.name", data.translations.sk.name);
     }
+
     if (fields["translations.en.name"] !== undefined) {
-      this.throwNameExists(
-        "translations.en.name",
-        data.translations.en.name,
-      );
+      this.throwNameExists("translations.en.name", data.translations.en.name);
     }
+
     if (fields.slug !== undefined) this.throwSlugExists(data.slug);
   }
 

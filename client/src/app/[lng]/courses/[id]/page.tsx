@@ -12,11 +12,11 @@ import Modal from "@/components/modal";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import Link from "next/link";
 
-import CourseApplication from "../../flawis/courses/[id]/course-application";
-import Attendance from "./attendance";
-import CourseRegistrationForm from "../../flawis/courses/[id]/course-registration-form";
+import CourseApplication from "../../flawis/courses/[id]/_components/course-application";
+import Attendance from "./_components/attendance";
+import CourseRegistrationForm from "../../flawis/courses/[id]/_components/course-registration-form";
 import DownloadInvoiceButton from "@/components/download-invoice-button";
-import ElearningAccess from "./elearning-access";
+import ElearningAccess from "./_components/elearning-access";
 
 export default async function CoursePage({
   params,
@@ -26,9 +26,6 @@ export default async function CoursePage({
   const { id, lng } = await params;
 
   const course = await getCourse({ id });
-  if (!course) {
-    return notFound();
-  }
 
   return (
     <div className="flex flex-col gap-6">

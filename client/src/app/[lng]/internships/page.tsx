@@ -4,10 +4,10 @@ import {
   InternshipsQueryVariables,
   SortDirection,
 } from "@/lib/graphql/generated/graphql";
-import ListInternships from "./list-internships";
+import ListInternships from "./_components/list-internships";
 import { getAcademicYear } from "@/lib/utilsClient";
 import { getInternships } from "./actions";
-import AcademicYearSelect from "./academic-year-select";
+import AcademicYearSelect from "./_components/academic-year-select";
 import {
   Tooltip,
   TooltipTrigger,
@@ -16,7 +16,7 @@ import {
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
 import Modal from "@/components/modal";
-import InternshipForm from "./internship-form";
+import InternshipForm from "./_components/internship-form";
 import UrlFilter from "@/components/url-filter";
 import { getOptionalViewer } from "@/lib/optionalViewer";
 import {

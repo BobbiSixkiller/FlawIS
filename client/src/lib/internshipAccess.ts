@@ -17,9 +17,7 @@ export function getInternshipAccess(
     !isOrganization &&
     (viewer?.access.includes(Access.Student) ?? false);
   const isOwner =
-    isOrganization &&
-    ownerId != null &&
-    String(viewer?.id) === String(ownerId);
+    isOrganization && ownerId != null && String(viewer?.id) === String(ownerId);
 
   return {
     canApply: isStudent,
@@ -39,10 +37,6 @@ export function normalizeQueryValues(value?: string | string[]) {
 export function internshipListHref(base: string, id: string) {
   const normalizedBase = base === "/" ? "" : base.replace(/\/$/, "");
   return `${normalizedBase}/${id}`;
-}
-
-export function isObjectId(value: string) {
-  return /^[0-9a-fA-F]{24}$/.test(value);
 }
 
 export function replaceQueryParameter(

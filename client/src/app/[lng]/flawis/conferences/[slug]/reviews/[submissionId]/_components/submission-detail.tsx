@@ -16,6 +16,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ErrorAlert } from "@/components/form/field-controls";
+import RichTextHelp from "@/components/form/rich-text-help";
 import { formatDate } from "@/lib/date";
 import { toast } from "@/components/ui/toast";
 import { getReviewDetail, getActivity } from "@/lib/reviews/actions";
@@ -226,7 +227,7 @@ export default function SubmissionDetail({
               {detail.requirements && (
                 <Alert>
                   <AlertDescription className="whitespace-pre-line">
-                    {detail.requirements}
+                    <RichTextHelp html={detail.requirements} />
                   </AlertDescription>
                 </Alert>
               )}

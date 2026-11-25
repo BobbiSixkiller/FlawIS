@@ -503,6 +503,61 @@ test(
         },
       );
       await t.test(
+        "staff section guidance round-trips through settings and the matching manuscript",
+        async () => {
+          const resolver = new ReviewResolver(reviews, access, forms, activity);
+          const key = String(section._id);
+          const ctx = { user: admin } as any;
+          await reviews.settings.findOneAndUpdate(
+            { conference: conference._id },
+            { $set: { sectionRequirements: { [key]: "Use <A4> & B5" } } },
+          );
+          assert.equal(
+            (await reviews.detail(admin, paper._id)).requirements,
+            "Use &lt;A4&gt; &amp; B5",
+          );
+          const html = "<ul><li><strong>Check citations</strong></li></ul>";
+          const result = await resolver.configureConferenceReviews(
+            ctx,
+            conference._id,
+            { sectionRequirements: { [key]: html } },
+          );
+          assert.deepEqual(result.sectionRequirements, { [key]: html });
+          await reviews.configure(admin, conference._id, {
+            instructions: "Updated instructions",
+          });
+          assert.deepEqual(
+            (await resolver.conferenceReviewSettings(ctx, conference._id))
+              ?.sectionRequirements,
+            { [key]: html },
+          );
+          assert.equal(
+            (await reviews.detail(coordinator, paper._id)).requirements,
+            html,
+          );
+          await assert.rejects(
+            resolver.conferenceReviewSettings(
+              { user: author } as any,
+              conference._id,
+            ),
+            /Coordinator/,
+          );
+          await assert.rejects(
+            reviews.configure(admin, conference._id, {
+              sectionRequirements: { [new ObjectId().toString()]: html },
+            }),
+            /conference sections/,
+          );
+          await reviews.configure(admin, conference._id, {
+            sectionRequirements: { [key]: "<p><br></p>" },
+          });
+          assert.equal(
+            (await reviews.detail(admin, paper._id)).requirements,
+            "",
+          );
+        },
+      );
+      await t.test(
         "queue filters precede pagination and exclude other coordinator scopes",
         async () => {
           const extra = [];

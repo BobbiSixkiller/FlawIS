@@ -3,7 +3,7 @@ import Heading from "@/components/heading";
 import Modal from "@/components/modal";
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
-import CourseForm from "./course-form";
+import CourseForm from "./_components/course-form";
 import { getCourses } from "./actions";
 import OfferingList from "@/components/offering-list";
 import Link from "next/link";

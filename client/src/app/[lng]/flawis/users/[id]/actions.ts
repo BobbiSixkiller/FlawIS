@@ -1,6 +1,11 @@
 "use server";
 
 import {
+  requireRouteRecord,
+  requireRouteObjectId,
+} from "@/lib/graphql/route-record";
+
+import {
   Access,
   DeleteUserDocument,
   ImpersonateDocument,
@@ -13,6 +18,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export async function getUser(id: string) {
+  requireRouteObjectId(id);
   const res = await executeGqlFetch(
     UserDocument,
     { id },
@@ -22,11 +28,7 @@ export async function getUser(id: string) {
       revalidate: 3600,
     },
   );
-  if (res.errors) {
-    console.log(res.errors[0]);
-  }
-
-  return res.data?.user;
+  return requireRouteRecord(res, "user");
 }
 
 export async function toggleVerified(id: string, verified: boolean) {
@@ -34,6 +36,7 @@ export async function toggleVerified(id: string, verified: boolean) {
     id,
     verified,
   });
+
   if (res.errors) {
     return { success: false, message: res.errors[0].message };
   }
@@ -49,6 +52,7 @@ export async function deleteUser(id: string) {
     const res = await executeGqlFetch(DeleteUserDocument, {
       id,
     });
+
     if (res.errors) {
       throw new Error(res.errors[0].message);
     }

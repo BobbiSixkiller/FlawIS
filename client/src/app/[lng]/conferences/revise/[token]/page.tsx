@@ -7,6 +7,7 @@ export const metadata = {
   robots: { index: false, follow: false },
   referrer: "no-referrer" as const,
 };
+
 export default async function RevisionPage({
   params,
 }: {
@@ -14,6 +15,7 @@ export default async function RevisionPage({
 }) {
   const { token, lng } = await params;
   const result = await getPrivatePortal(token, "revision");
+
   if (!result.ok)
     return (
       <main className="mx-auto max-w-xl p-8">
@@ -30,6 +32,8 @@ export default async function RevisionPage({
         />
       </main>
     );
+
+  // eslint-disable-next-line flawis/server-route-composition -- The private form shares revision uploads, progress and confirmation state throughout the view.
   return (
     <RevisionPortalView
       initial={result.value as RevisionPortal}

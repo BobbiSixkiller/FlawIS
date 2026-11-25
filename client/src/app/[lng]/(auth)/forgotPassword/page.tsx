@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ForgotPasswordForm from "./forgot-password-form";
+import ForgotPasswordForm from "./_components/forgot-password-form";
 import { FormMessage } from "@/components/message";
 import { Trans } from "react-i18next/TransWithoutContext";
 import { translate } from "@/lib/i18n";

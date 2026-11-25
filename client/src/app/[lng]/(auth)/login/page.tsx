@@ -1,7 +1,7 @@
-import LoginForm from "./login-form";
+import LoginForm from "./_components/login-form";
 import { FormMessage } from "@/components/message";
 import { Trans } from "react-i18next/TransWithoutContext";
-import GoogleSignIn from "../google-signin";
+import GoogleSignIn from "../_components/google-signin";
 import { translate } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import Link from "next/link";

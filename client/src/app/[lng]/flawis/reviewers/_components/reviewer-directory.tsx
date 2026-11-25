@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import useMounted from "@/hooks/use-mounted";
 import { z } from "zod";
@@ -36,11 +37,13 @@ type ImportRow = {
 };
 
 export default function ReviewerDirectory({
+  heading,
   initial,
   search,
   canManage,
   lng,
 }: {
+  heading: ReactNode;
   initial: ReviewerPage;
   search: string;
   canManage: boolean;
@@ -104,17 +107,7 @@ export default function ReviewerDirectory({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            {t("Databáza recenzentov", "Reviewer directory")}
-          </h1>
-          <p className="text-muted-foreground">
-            {t(
-              "Spoločná pre všetky konferencie. Archivácia zachová históriu.",
-              "Shared across conferences. Archiving preserves history.",
-            )}
-          </p>
-        </div>
+        {heading}
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"

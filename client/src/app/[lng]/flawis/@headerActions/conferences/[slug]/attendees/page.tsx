@@ -1,4 +1,4 @@
-import SearchAttendee from "./search-attendee";
+import SearchAttendee from "./_components/search-attendee";
 
 export default async function AttendeesControls() {
   return <SearchAttendee />;

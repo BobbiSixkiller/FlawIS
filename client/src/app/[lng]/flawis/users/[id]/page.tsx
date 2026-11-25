@@ -1,15 +1,14 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import Heading from "@/components/heading";
 import Toggle from "@/components/form/toggle";
-import { redirect } from "next/navigation";
 import Icon from "@/components/icon";
 import Link from "next/link";
 import { deleteUser, getUser, toggleVerified } from "./actions";
 import { translate } from "@/lib/i18n";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
-import UserForm from "@/app/[lng]/(auth)/register/user-form";
-import ImpersonateForm from "./impersonate-form";
+import UserForm from "@/app/[lng]/(auth)/_components/user-form";
+import ImpersonateForm from "./_components/impersonate-form";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 
 export default async function User({
@@ -21,9 +20,6 @@ export default async function User({
   const { t } = await translate(lng, ["profile", "common"]);
 
   const user = await getUser(id);
-  if (!user) {
-    redirect("/users");
-  }
 
   const updateUserDialogId = "update-user";
   const deleteUserDialogId = "delete-user";

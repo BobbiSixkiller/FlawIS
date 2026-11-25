@@ -1,12 +1,19 @@
 "use server";
 
+import { notFound } from "next/navigation";
+import {
+  requireRouteRecord,
+  requireRouteObjectId,
+} from "@/lib/graphql/route-record";
+
 import {
   InternDocument,
   UpdateOrgFeedbackDocument,
 } from "@/lib/graphql/generated/graphql";
 import { executeGqlFetch, executeGqlMutation } from "@/lib/graphql/actions";
 
-export async function getIntern(id: string) {
+export async function getIntern(id: string, internshipId: string) {
+  requireRouteObjectId(id);
   const res = await executeGqlFetch(
     InternDocument,
     { id },
@@ -14,11 +21,9 @@ export async function getIntern(id: string) {
     undefined,
     "no-store",
   );
-  if (res.errors) {
-    console.log(res.errors[0]);
-  }
-
-  return res.data?.intern;
+  const intern = requireRouteRecord(res, "intern");
+  if (intern.internship !== internshipId.toLowerCase()) notFound();
+  return intern;
 }
 
 export async function updateOrgFeedback(id: string, fileUrl: string | null) {

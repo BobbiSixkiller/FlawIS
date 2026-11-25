@@ -1,6 +1,6 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import { Status } from "@/lib/graphql/generated/graphql";
-import { Application } from "@/app/[lng]/internships/[internshipId]/application";
+import { Application } from "@/app/[lng]/internships/[internshipId]/_components/application";
 import { getIntern } from "@/app/[lng]/internships/[internshipId]/applications/[internId]/actions";
 import CloseButton from "@/components/close-button";
 import ModalTrigger from "@/components/modal-trigger";
@@ -8,8 +8,7 @@ import Icon from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/modal";
 import { translate } from "@/lib/i18n";
-import ChangeStatusForm from "./change-status-form";
-import { redirect } from "next/navigation";
+import ChangeStatusForm from "./_components/change-status-form";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 import { deleteIntern } from "@/app/[lng]/internships/[internshipId]/actions";
 import { changeInternStatus } from "./actions";
@@ -25,10 +24,7 @@ export default async function InternPage({
   params: Promise<{ internshipId: string; internId: string; lng: string }>;
 }) {
   const { internId, internshipId, lng } = await params;
-  const intern = await getIntern(internId);
-  if (!intern) {
-    return redirect(`/internships/${internshipId}/applications`);
-  }
+  const intern = await getIntern(internId, internshipId);
 
   const { t } = await translate(lng, "internships");
 

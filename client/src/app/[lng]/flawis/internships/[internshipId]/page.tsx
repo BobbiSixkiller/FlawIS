@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import {
   deleteInternship,
   getInternship,
@@ -7,7 +6,7 @@ import BackButton from "@/components/back-button";
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
 import Modal from "@/components/modal";
-import InternshipForm from "@/app/[lng]/internships/internship-form";
+import InternshipForm from "@/app/[lng]/internships/_components/internship-form";
 import { translate } from "@/lib/i18n";
 import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
 
@@ -18,9 +17,6 @@ export default async function InternshipPage({
 }) {
   const { internshipId, lng } = await params;
   const internship = await getInternship(internshipId);
-  if (!internship) {
-    redirect("/internships");
-  }
 
   const { t } = await translate(lng, "internships");
 

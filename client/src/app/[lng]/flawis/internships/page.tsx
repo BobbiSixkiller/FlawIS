@@ -1,8 +1,8 @@
 import { translate } from "@/lib/i18n";
 import { getInternships } from "../../internships/actions";
-import ListInternships from "../../internships/list-internships";
+import ListInternships from "../../internships/_components/list-internships";
 import { getAcademicYear } from "@/lib/utilsClient";
-import AcademicYearSelect from "../../internships/academic-year-select";
+import AcademicYearSelect from "../../internships/_components/academic-year-select";
 import {
   InternshipSortableField,
   InternshipsQueryVariables,

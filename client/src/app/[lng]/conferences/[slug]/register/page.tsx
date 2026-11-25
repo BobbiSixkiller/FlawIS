@@ -1,6 +1,6 @@
 import { BreadcrumbLabel } from "@/components/breadcrumb-labels";
 import { getMe } from "@/app/[lng]/(auth)/actions";
-import ConferenceRegistrationForm from "./conference-registration-form";
+import ConferenceRegistrationForm from "./_components/conference-registration-form";
 import { redirect } from "next/navigation";
 import { getConference } from "@/app/[lng]/flawis/conferences/actions";
 import {
@@ -11,7 +11,7 @@ import {
 import { currentTimestamp } from "@/lib/utilsServer";
 import { getSubmissionInvite } from "../actions";
 import { acceptAuthorInvite } from "./actions";
-import InvitationError from "./invitation-error";
+import InvitationError from "./_components/invitation-error";
 
 export default async function ConferenceRegisterPage({
   params,
@@ -34,10 +34,7 @@ export default async function ConferenceRegisterPage({
 
   if (
     !conference.attending &&
-    !isConferenceRegistrationOpen(
-      conference.dates.regEnd,
-      currentTimestamp(),
-    )
+    !isConferenceRegistrationOpen(conference.dates.regEnd, currentTimestamp())
   ) {
     redirect(conferenceWorkspaceHref(slug));
   }
@@ -73,9 +70,11 @@ export default async function ConferenceRegisterPage({
   if (conference.attending) {
     if (conference.attending.ticket.withSubmission && submission && token) {
       const { success, message } = await acceptAuthorInvite(token);
+
       if (!success) {
         throw new Error(message);
       }
+
       redirect(conferenceWorkspaceHref(slug, true));
     }
 

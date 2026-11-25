@@ -1,6 +1,11 @@
 "use server";
 
 import {
+  requireRouteRecord,
+  requireRouteObjectId,
+} from "@/lib/graphql/route-record";
+
+import {
   CreateInternDocument,
   CreateInternMutationVariables,
   DeleteInternDocument,
@@ -13,22 +18,17 @@ import { executeGqlFetch, executeGqlMutation } from "@/lib/graphql/actions";
 import { cookies } from "next/headers";
 
 export async function getInternship(id: string) {
+  requireRouteObjectId(id);
   const hasSession = (await cookies()).has("accessToken");
   const res = await executeGqlFetch(
     InternshipDocument,
     { id },
     {},
-    hasSession
-      ? undefined
-      : { revalidate: 3600, tags: [`internships:${id}`] },
+    hasSession ? undefined : { revalidate: 3600, tags: [`internships:${id}`] },
     hasSession ? "no-store" : undefined,
   );
 
-  if (res.errors) {
-    console.log(res.errors[0]);
-  }
-
-  return res.data?.internship;
+  return requireRouteRecord(res, "internship");
 }
 
 export async function deleteInternship(id: string) {

@@ -20,8 +20,8 @@ import { minioDownloadHref } from "@/lib/minioUrl";
 import { currentTimestamp } from "@/lib/utilsServer";
 import { conferenceWorkspaceState } from "@/lib/conferenceRegistration";
 import { capitalizeFirstLetter } from "@/lib/utilsClient";
-import DeleteSubmissionForm from "./delete-submission-form";
-import SubmissionForm from "./submission-form";
+import DeleteSubmissionForm from "./_components/delete-submission-form";
+import SubmissionForm from "./_components/submission-form";
 
 type Conference = ConferenceQuery["conference"];
 

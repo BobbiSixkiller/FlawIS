@@ -1,6 +1,11 @@
 "use server";
 
 import {
+  requireRouteRecord,
+  requireRouteObjectId,
+} from "@/lib/graphql/route-record";
+
+import {
   AttendeeDocument,
   DeleteAttendeeDocument,
   RemoveAuthorDocument,
@@ -25,18 +30,14 @@ export async function removeAuthor(vars: RemoveAuthorMutationVariables) {
 }
 
 export async function getAttendee(id: string) {
+  requireRouteObjectId(id);
   const res = await executeGqlFetch(
     AttendeeDocument,
     { id },
     {},
     { tags: [`attendees:${id}`] },
   );
-  if (res.errors) {
-    console.log(res.errors[0]);
-    // return notFound();
-  }
-
-  return res.data?.attendee;
+  return requireRouteRecord(res, "attendee");
 }
 
 export async function deleteAttendee(id: string) {

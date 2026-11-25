@@ -8,6 +8,7 @@ import {
   conditionsId,
 } from "./bpf-questionnaire";
 import { reviewFormView } from "./form-view";
+import { prepareSectionGuidance, guidanceHtml } from "./section-guidance";
 import { reviewBlockers, reviewError, blockerMessages } from "./workflow";
 import { Service } from "typedi";
 import { Notification } from "../../entitites/Notification";
@@ -298,28 +299,26 @@ export class ReviewService {
 
     if (data.replyTo && !/^\S+@\S+\.\S+$/.test(String(data.replyTo)))
       throw new Error("Invalid reply-to email.");
-    const sectionRequirements =
-      data.sectionRequirements ?? previous?.sectionRequirements ?? {};
-    const requirements = Object.entries(sectionRequirements);
-    if (
-      requirements.some(
-        ([key, value]) =>
-          !ObjectId.isValid(key) ||
-          typeof value !== "string" ||
-          value.length > 2000,
-      )
-    )
-      throw new Error("Invalid formal requirements.");
+    const requirements = changedFields.includes("sectionRequirements")
+      ? prepareSectionGuidance(data.sectionRequirements)
+      : undefined;
 
-    if (
-      (await new Repository(Section).countDocuments({
-        conference,
-        _id: { $in: requirements.map(([key]) => new ObjectId(key)) },
-      })) !== requirements.length
-    )
-      throw new Error(
-        "Formal requirements must reference conference sections.",
+    if (requirements) {
+      const sectionIds = Object.keys(data.sectionRequirements).map(
+        (key) => new ObjectId(key),
       );
+
+      if (
+        sectionIds.length &&
+        (await new Repository(Section).countDocuments({
+          conference,
+          _id: { $in: sectionIds },
+        })) !== sectionIds.length
+      )
+        throw new Error(
+          "Formal requirements must reference conference sections.",
+        );
+    }
 
     const count = Number(data.requiredReviews ?? 2);
     if (!Number.isInteger(count) || count < 1 || count > 10)
@@ -330,7 +329,7 @@ export class ReviewService {
         {
           $set: {
             enabled: Boolean(data.enabled),
-            sectionRequirements,
+            ...(requirements && { sectionRequirements: requirements }),
             requiredReviews: count,
             ...(form ? { form: form.id } : {}),
             recommendationField,
@@ -343,6 +342,8 @@ export class ReviewService {
         },
         { new: true, upsert: true, runValidators: true, session },
       );
+      if (!result)
+        throw new Error("Conference review settings could not be saved.");
       await this.activity.record(
         user,
         "review.settings_updated",
@@ -622,7 +623,9 @@ export class ReviewService {
       conferenceId: String(paper.conference),
       sectionId: String(paper.section),
       titleSk: paper.translations.sk.name,
-      requirements: config?.sectionRequirements?.[String(paper.section)] || "",
+      requirements: guidanceHtml(
+        config?.sectionRequirements?.[String(paper.section)],
+      ),
       submissionId: String(submission),
       title: paper.translations.en.name,
       authors: authors.map((a) => ({
