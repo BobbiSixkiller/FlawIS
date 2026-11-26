@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -39,7 +40,7 @@ export default function CategoryForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 max-w-md w-full"
+          className="flex min-h-0 min-w-0 flex-col gap-4 max-w-md w-full"
           onSubmit={methods.handleSubmit(async (vals) => {
             let res;
 
@@ -63,31 +64,35 @@ export default function CategoryForm({
             }
           })}
         >
-          <FormField<FormValues, "name"> name="name" label="Názov">
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <Button
-            type="submit"
-            disabled={methods.formState.isSubmitting}
-            className="w-full"
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : category ? (
-              "Aktualizovať"
-            ) : (
-              "Vytvoriť"
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "name"> name="name" label="Názov">
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              disabled={methods.formState.isSubmitting}
+              className="w-full"
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : category ? (
+                "Aktualizovať"
+              ) : (
+                "Vytvoriť"
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

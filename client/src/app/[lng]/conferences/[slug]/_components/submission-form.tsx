@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { ManuscriptTemplateDownload } from "./manuscript-template-download";
 import { z } from "zod";
 
@@ -139,7 +140,7 @@ export default function ConferenceSubmissionForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 w-80 sm:w-96"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 w-full sm:w-96"
           onSubmit={methods.handleSubmit(async (vals) => {
             const selectedFile = vals.files[0];
             const keepsExistingFile =
@@ -211,170 +212,186 @@ export default function ConferenceSubmissionForm({
             }
           })}
         >
-          <FormField<FormValues, "section">
-            name="section"
-            label={t("registration.submission.section", { ns: "conferences" })}
-          >
-            {({ field, controlProps }) => (
-              <Select
-                {...field}
-                {...controlProps}
-                options={conference.sections.map((s) => ({
-                  name: s.translations[lng as "sk" | "en"].name,
-                  value: s.id,
-                }))}
-              />
-            )}
-          </FormField>
-          <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.name`>
-            name={`translations.${lng as "sk" | "en"}.name`}
-            lng={lng}
-            label={t("registration.submission.name", { ns: "conferences" })}
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </LocalizedFormField>
-          <LocalizedFormField<
-            FormValues,
-            `translations.${"sk" | "en"}.abstract`
-          >
-            name={`translations.${lng as "sk" | "en"}.abstract`}
-            lng={lng}
-            label={t("registration.submission.abstract", { ns: "conferences" })}
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </LocalizedFormField>
-          <LocalizedFormField<
-            FormValues,
-            `translations.${"sk" | "en"}.keywords`
-          >
-            name={`translations.${lng as "sk" | "en"}.keywords`}
-            lng={lng}
-            label={t("registration.submission.keywords.label", {
-              ns: "conferences",
-            })}
-          >
-            {({ field, controlProps, onError, itemErrors }) => (
-              <GenericCombobox<{ id: number; val: string }, string>
-                {...field}
-                {...controlProps}
-                lng={lng}
-                placeholder={t("registration.submission.keywords.placeholder", {
-                  ns: "conferences",
-                })}
-                defaultOptions={[]}
-                renderOption={(opt) => <span>{opt.val}</span>}
-                getOptionLabel={(opt) => opt.val}
-                getOptionValue={(opt) => opt?.val ?? ""}
-                allowCreateNewOptions
-                multiple
-                onError={onError}
-                itemErrors={itemErrors}
-              />
-            )}
-          </LocalizedFormField>
-          <FormField<FormValues, "presentationLng">
-            name="presentationLng"
-            label={t("registration.submission.lng", { ns: "conferences" })}
-          >
-            {({ field, controlProps }) => (
-              <Select
-                {...field}
-                {...controlProps}
-                options={[
-                  { name: PresentationLng.Sk, value: PresentationLng.Sk },
-                  { name: PresentationLng.Cz, value: PresentationLng.Cz },
-                  { name: PresentationLng.En, value: PresentationLng.En },
-                ]}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "authors">
-            name="authors"
-            label={t("registration.submission.authors.label", {
-              ns: "conferences",
-            })}
-            description={t("registration.submission.authors.description", {
-              ns: "conferences",
-            })}
-          >
-            {({ field, controlProps, onError, itemErrors }) => (
-              <GenericCombobox<{ id: number; val: string }, string>
-                {...field}
-                {...controlProps}
-                lng={lng}
-                placeholder={t("registration.submission.authors.placeholder", {
-                  ns: "conferences",
-                })}
-                defaultOptions={[]}
-                renderOption={(opt) => <span>{opt.val}</span>}
-                getOptionLabel={(opt) => opt.val}
-                getOptionValue={(opt) => opt?.val ?? ""}
-                allowCreateNewOptions
-                multiple
-                onError={onError}
-                itemErrors={itemErrors}
-              />
-            )}
-          </FormField>
-          <ManuscriptTemplateDownload
-            conference={{ id: conference.id, manuscriptTemplateFile: template }}
-            submission={submission?.id}
-            lng={lng}
-          />
-          <FormField<FormValues, "files">
-            name="files"
-            label={t("registration.submission.file", {
-              ns: "conferences",
-            })}
-          >
-            {({ field, controlProps, initialize, onError }) => (
-              <MultipleFileUploadField
-                {...field}
-                {...controlProps}
-                maxFiles={1}
-                accept={{
-                  ...(template
-                    ? {}
-                    : {
-                        "application/pdf": [".pdf"],
-                        "application/msword": [".doc"],
-                      }),
-                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                    [".docx"],
-                }}
-                fileSources={{ [conference.slug]: submission?.fileUrl }}
-                onLoad={(files) => {
-                  originalFile.current = files[0] ?? null;
-                  initialize(files);
-                }}
-                onError={onError}
-              />
-            )}
-          </FormField>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : (
-              t(submission ? "update" : "create", { ns: "common" })
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "section">
+              name="section"
+              label={t("registration.submission.section", {
+                ns: "conferences",
+              })}
+            >
+              {({ field, controlProps }) => (
+                <Select
+                  {...field}
+                  {...controlProps}
+                  options={conference.sections.map((s) => ({
+                    name: s.translations[lng as "sk" | "en"].name,
+                    value: s.id,
+                  }))}
+                />
+              )}
+            </FormField>
+            <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.name`>
+              name={`translations.${lng as "sk" | "en"}.name`}
+              lng={lng}
+              label={t("registration.submission.name", { ns: "conferences" })}
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </LocalizedFormField>
+            <LocalizedFormField<
+              FormValues,
+              `translations.${"sk" | "en"}.abstract`
+            >
+              name={`translations.${lng as "sk" | "en"}.abstract`}
+              lng={lng}
+              label={t("registration.submission.abstract", {
+                ns: "conferences",
+              })}
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </LocalizedFormField>
+            <LocalizedFormField<
+              FormValues,
+              `translations.${"sk" | "en"}.keywords`
+            >
+              name={`translations.${lng as "sk" | "en"}.keywords`}
+              lng={lng}
+              label={t("registration.submission.keywords.label", {
+                ns: "conferences",
+              })}
+            >
+              {({ field, controlProps, onError, itemErrors }) => (
+                <GenericCombobox<{ id: number; val: string }, string>
+                  {...field}
+                  {...controlProps}
+                  lng={lng}
+                  placeholder={t(
+                    "registration.submission.keywords.placeholder",
+                    {
+                      ns: "conferences",
+                    },
+                  )}
+                  defaultOptions={[]}
+                  renderOption={(opt) => <span>{opt.val}</span>}
+                  getOptionLabel={(opt) => opt.val}
+                  getOptionValue={(opt) => opt?.val ?? ""}
+                  allowCreateNewOptions
+                  multiple
+                  onError={onError}
+                  itemErrors={itemErrors}
+                />
+              )}
+            </LocalizedFormField>
+            <FormField<FormValues, "presentationLng">
+              name="presentationLng"
+              label={t("registration.submission.lng", { ns: "conferences" })}
+            >
+              {({ field, controlProps }) => (
+                <Select
+                  {...field}
+                  {...controlProps}
+                  options={[
+                    { name: PresentationLng.Sk, value: PresentationLng.Sk },
+                    { name: PresentationLng.Cz, value: PresentationLng.Cz },
+                    { name: PresentationLng.En, value: PresentationLng.En },
+                  ]}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "authors">
+              name="authors"
+              label={t("registration.submission.authors.label", {
+                ns: "conferences",
+              })}
+              description={t("registration.submission.authors.description", {
+                ns: "conferences",
+              })}
+            >
+              {({ field, controlProps, onError, itemErrors }) => (
+                <GenericCombobox<{ id: number; val: string }, string>
+                  {...field}
+                  {...controlProps}
+                  lng={lng}
+                  placeholder={t(
+                    "registration.submission.authors.placeholder",
+                    {
+                      ns: "conferences",
+                    },
+                  )}
+                  defaultOptions={[]}
+                  renderOption={(opt) => <span>{opt.val}</span>}
+                  getOptionLabel={(opt) => opt.val}
+                  getOptionValue={(opt) => opt?.val ?? ""}
+                  allowCreateNewOptions
+                  multiple
+                  onError={onError}
+                  itemErrors={itemErrors}
+                />
+              )}
+            </FormField>
+            <ManuscriptTemplateDownload
+              conference={{
+                id: conference.id,
+                manuscriptTemplateFile: template,
+              }}
+              submission={submission?.id}
+              lng={lng}
+            />
+            <FormField<FormValues, "files">
+              name="files"
+              label={t("registration.submission.file", {
+                ns: "conferences",
+              })}
+            >
+              {({ field, controlProps, initialize, onError }) => (
+                <MultipleFileUploadField
+                  {...field}
+                  {...controlProps}
+                  maxFiles={1}
+                  accept={{
+                    ...(template
+                      ? {}
+                      : {
+                          "application/pdf": [".pdf"],
+                          "application/msword": [".doc"],
+                        }),
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                      [".docx"],
+                  }}
+                  fileSources={{ [conference.slug]: submission?.fileUrl }}
+                  onLoad={(files) => {
+                    originalFile.current = files[0] ?? null;
+                    initialize(files);
+                  }}
+                  onError={onError}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                t(submission ? "update" : "create", { ns: "common" })
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

@@ -19,7 +19,7 @@ export default async function CategoriesPage({
         subHeading="Správa kategórií kurzov"
         items={[<CloseButton key={0} href="/courses" />]}
       />
-      <CategoriesManager initialCategories={categories} />
+      <CategoriesManager lng={lng} initialCategories={categories} />
     </div>
   );
 }

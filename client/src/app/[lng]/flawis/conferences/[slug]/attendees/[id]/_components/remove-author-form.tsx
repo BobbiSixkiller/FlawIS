@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import { Button } from "@/components/ui/button";
 import { SubmissionFragment } from "@/lib/graphql/generated/graphql";
@@ -46,20 +47,23 @@ export default function RemoveAuthor({
   }
 
   return (
-    <div className="space-y-6">
-      <p>
-        Naozaj chcete zmazat {author.name} ako autora prispevku{" "}
-        {submission.translations[lng as "sk" | "en"].name} ?
-      </p>
-
-      <Button
-        variant="destructive"
-        className="w-full"
-        onClick={handleClick}
-        disabled={pending}
-      >
-        {pending ? <Spinner inverted /> : "Potvrdit"}
-      </Button>
-    </div>
+    <>
+      <ModalBody>
+        <p>
+          Naozaj chcete zmazat {author.name} ako autora prispevku{" "}
+          {submission.translations[lng as "sk" | "en"].name} ?
+        </p>
+      </ModalBody>
+      <ModalFooter pending={pending}>
+        <Button
+          variant="destructive"
+          className="w-full"
+          onClick={handleClick}
+          disabled={pending}
+        >
+          {pending ? <Spinner inverted /> : "Potvrdit"}
+        </Button>
+      </ModalFooter>
+    </>
   );
 }

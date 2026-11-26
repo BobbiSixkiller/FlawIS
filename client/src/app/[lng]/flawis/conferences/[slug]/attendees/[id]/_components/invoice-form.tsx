@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -109,7 +110,7 @@ export default function UpdateInvoiceForm({
     >
       {(methods) => (
         <form
-          className="space-y-6"
+          className="flex min-h-0 min-w-0 flex-col gap-4"
           onSubmit={methods.handleSubmit(async (data) => {
             const state = await updateInvoice({ id, data });
 
@@ -120,240 +121,243 @@ export default function UpdateInvoiceForm({
             }
           })}
         >
-          <FormField<FormValues, `payer.name`>
-            name={`payer.name`}
-            label="Fakturacne meno"
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.address.street`>
-            name={`payer.address.street`}
-            label="Ulica"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.address.city`>
-            name={`payer.address.city`}
-            label="Mesto"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.address.postal`>
-            name={`payer.address.postal`}
-            label="PSC"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.address.country`>
-            name={`payer.address.country`}
-            label="Krajina"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.ICO`> name={`payer.ICO`} label="ICO">
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.ICDPH`>
-            name={`payer.ICDPH`}
-            label="ICDPH"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `payer.DIC`> name={`payer.DIC`} label="DIC">
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "body.type">
-            name="body.type"
-            label="Typ faktúry"
-          >
-            {({ field, controlProps }) => (
-              <Input {...field} {...controlProps} value={field.value ?? ""} />
-            )}
-          </FormField>
-          <FormField<FormValues, "body.issueDate">
-            name="body.issueDate"
-            label="Datum vystavenia"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="date"
-                value={inputValue(field.value, "date")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "body.vatDate">
-            name="body.vatDate"
-            label="Dátum zdaniteľného plnenia"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="date"
-                value={inputValue(field.value, "date")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "body.dueDate">
-            name="body.dueDate"
-            label="Uhradiť do"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="date"
-                value={inputValue(field.value, "date")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `body.body`> name={`body.body`} label="Telo">
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, `body.comment`>
-            name={`body.comment`}
-            label="Komentar"
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "body.price">
-            name="body.price"
-            label="Cena bez DPH v eurach"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="number"
-                step="0.01"
-                value={inputValue(field.value, "number")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "body.vat">
-            name="body.vat"
-            label="DPH v eurach"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="number"
-                step="0.01"
-                value={inputValue(field.value, "number")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : (
-              "Aktualizovat fakturu"
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, `payer.name`>
+              name={`payer.name`}
+              label="Fakturacne meno"
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.address.street`>
+              name={`payer.address.street`}
+              label="Ulica"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.address.city`>
+              name={`payer.address.city`}
+              label="Mesto"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.address.postal`>
+              name={`payer.address.postal`}
+              label="PSC"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.address.country`>
+              name={`payer.address.country`}
+              label="Krajina"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.ICO`> name={`payer.ICO`} label="ICO">
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.ICDPH`>
+              name={`payer.ICDPH`}
+              label="ICDPH"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `payer.DIC`> name={`payer.DIC`} label="DIC">
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "body.type">
+              name="body.type"
+              label="Typ faktúry"
+            >
+              {({ field, controlProps }) => (
+                <Input {...field} {...controlProps} value={field.value ?? ""} />
+              )}
+            </FormField>
+            <FormField<FormValues, "body.issueDate">
+              name="body.issueDate"
+              label="Datum vystavenia"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="date"
+                  value={inputValue(field.value, "date")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "body.vatDate">
+              name="body.vatDate"
+              label="Dátum zdaniteľného plnenia"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="date"
+                  value={inputValue(field.value, "date")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "body.dueDate">
+              name="body.dueDate"
+              label="Uhradiť do"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="date"
+                  value={inputValue(field.value, "date")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `body.body`> name={`body.body`} label="Telo">
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, `body.comment`>
+              name={`body.comment`}
+              label="Komentar"
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "body.price">
+              name="body.price"
+              label="Cena bez DPH v eurach"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="number"
+                  step="0.01"
+                  value={inputValue(field.value, "number")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "body.vat">
+              name="body.vat"
+              label="DPH v eurach"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="number"
+                  step="0.01"
+                  value={inputValue(field.value, "number")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                "Aktualizovat fakturu"
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

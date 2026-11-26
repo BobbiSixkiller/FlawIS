@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import { Status } from "@/lib/graphql/generated/graphql";
 import { useParams } from "next/navigation";
@@ -39,17 +40,22 @@ export default function ChangeStatusForm<TData>({
   const { t } = useTranslation(lng, ["internships", "common"]);
 
   return (
-    <div className="space-y-6">
-      <p>{t("statusChange.body", { ns: "internships", status: t(status) })}</p>
-
-      <Button
-        className="w-full"
-        type="button"
-        disabled={pending}
-        onClick={handleClick}
-      >
-        {pending ? <Spinner inverted /> : t("confirm", { ns: "common" })}
-      </Button>
-    </div>
+    <>
+      <ModalBody>
+        <p>
+          {t("statusChange.body", { ns: "internships", status: t(status) })}
+        </p>
+      </ModalBody>
+      <ModalFooter pending={pending}>
+        <Button
+          className="w-full"
+          type="button"
+          disabled={pending}
+          onClick={handleClick}
+        >
+          {pending ? <Spinner inverted /> : t("confirm", { ns: "common" })}
+        </Button>
+      </ModalFooter>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -50,7 +51,7 @@ export default function InternshipForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 w-full"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 w-full"
           onSubmit={methods.handleSubmit(async (vals) => {
             let state;
 
@@ -67,28 +68,31 @@ export default function InternshipForm({
             }
           })}
         >
-          <FormField<FormValues, "description">
-            name="description"
-            label={t("editor.label")}
-          >
-            {({ field, controlProps }) => (
-              <Editor {...field} {...controlProps} />
-            )}
-          </FormField>
-
-          <Button
-            type="submit"
-            className="w-full sm:w-fit"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : data ? (
-              t("confirm", { ns: "common" })
-            ) : (
-              t("submit", { ns: "common" })
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "description">
+              name="description"
+              label={t("editor.label")}
+            >
+              {({ field, controlProps }) => (
+                <Editor {...field} {...controlProps} />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full sm:w-fit"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : data ? (
+                t("confirm", { ns: "common" })
+              ) : (
+                t("submit", { ns: "common" })
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

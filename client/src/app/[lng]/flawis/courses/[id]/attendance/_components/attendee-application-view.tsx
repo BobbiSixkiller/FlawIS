@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import type { z } from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -121,29 +122,35 @@ export default function AttendeeApplicationView({
   return (
     <FormContainer schema={schema} defaultValues={defaultValues}>
       {(methods) => (
-        <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
-          {!canEdit && (
-            <p className="text-sm text-amber-600 dark:text-amber-400">
-              Prihlaska bola spracovana a nie je mozne ju upravovat.
-            </p>
-          )}
+        <form
+          onSubmit={methods.handleSubmit(onSubmit)}
+          className="flex min-h-0 min-w-0 flex-col gap-4"
+        >
+          <ModalBody className="space-y-4">
+            {!canEdit && (
+              <p className="text-sm text-amber-600 dark:text-amber-400">
+                Prihlaska bola spracovana a nie je mozne ju upravovat.
+              </p>
+            )}
 
-          <RegistrationFormFields
-            fields={registrationForm.fields}
-            canEdit={canEdit}
-            existingAnswers={existingAnswers}
-            lng={lng}
-          />
-
-          {canEdit && (
-            <Button
-              type="submit"
-              className="w-full mt-4"
-              disabled={methods.formState.isSubmitting}
-            >
-              Uložiť
-            </Button>
-          )}
+            <RegistrationFormFields
+              fields={registrationForm.fields}
+              canEdit={canEdit}
+              existingAnswers={existingAnswers}
+              lng={lng}
+            />
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            {canEdit && (
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={methods.formState.isSubmitting}
+              >
+                Uložiť
+              </Button>
+            )}
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -44,7 +45,7 @@ export default function CertificateForm({
     <FormContainer schema={schema} defaultValues={{ files: undefined }}>
       {(methods) => (
         <form
-          className="space-y-6"
+          className="flex min-h-0 min-w-0 flex-col gap-4"
           onSubmit={methods.handleSubmit(
             async (vals) => {
               console.log(vals);
@@ -71,34 +72,42 @@ export default function CertificateForm({
             (err) => console.log(err),
           )}
         >
-          <FormField<FormValues, "files">
-            name="files"
-            label={t("orgFeedback", { ns: "internships" })}
-          >
-            {({ field, controlProps, initialize, onError }) => (
-              <MultipleFileUploadField
-                {...field}
-                {...controlProps}
-                maxFiles={1}
-                accept={{
-                  "application/pdf": [".pdf"],
-                }}
-                fileSources={{
-                  internships: application.organizationFeedbackUrl,
-                }}
-                onLoad={initialize}
-                onError={onError}
-              />
-            )}
-          </FormField>
-
-          <Button type="submit" size="sm" className="w-full">
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : (
-              t("submit", { ns: "common" })
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "files">
+              name="files"
+              label={t("orgFeedback", { ns: "internships" })}
+            >
+              {({ field, controlProps, initialize, onError }) => (
+                <MultipleFileUploadField
+                  {...field}
+                  {...controlProps}
+                  maxFiles={1}
+                  accept={{
+                    "application/pdf": [".pdf"],
+                  }}
+                  fileSources={{
+                    internships: application.organizationFeedbackUrl,
+                  }}
+                  onLoad={initialize}
+                  onError={onError}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              disabled={methods.formState.isSubmitting}
+              size="sm"
+              className="w-full"
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                t("submit", { ns: "common" })
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

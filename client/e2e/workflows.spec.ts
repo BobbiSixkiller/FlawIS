@@ -12,10 +12,12 @@ test("skip navigation stays compact and reviewer dialogs retain keyboard focus",
   await page.goto(`/${lng}/reviewers`);
   const main = page.locator("#main-content");
   const skip = page.locator('a[href="#main-content"]');
+
   const add = page.getByRole("button", {
     name: sk ? "Pridať recenzenta" : "Add reviewer",
     exact: true,
   });
+
   const dialog = page.locator('[data-slot="dialog-content"]');
   await expect(add).toBeVisible();
   const before = await main.boundingBox();
@@ -32,16 +34,75 @@ test("skip navigation stays compact and reviewer dialogs retain keyboard focus",
   await add.click();
   await expect(dialog).toBeVisible();
   await expect(page.locator("#review-name")).toBeFocused();
+
   for (let n = 0; n < 13; n++) {
     await page.keyboard.press("Tab");
     await expect
       .poll(() => dialog.evaluate((el) => el.contains(document.activeElement)))
       .toBe(true);
   }
+
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(add).toBeFocused();
   await expect(skip).not.toBeInViewport();
+});
+
+test("scrolling a long reviewer form keeps the title and actions on screen", async ({
+  page,
+}, info) => {
+  const lng = info.project.metadata.language;
+  const sk = lng === "sk";
+  await page.setViewportSize({ width: 667, height: 375 });
+
+  const add = page.getByRole("button", {
+    name: sk ? "Pridať recenzenta" : "Add reviewer",
+    exact: true,
+  });
+
+  await openAfterHydration(page, `/${lng}/reviewers`, add);
+
+  const dialog = page.getByRole("dialog");
+  const title = dialog.getByRole("heading");
+
+  const cancel = dialog.getByRole("button", {
+    name: sk ? "Zrušiť" : "Cancel",
+    exact: true,
+  });
+
+  const submit = dialog.getByRole("button", {
+    name: sk ? "Uložiť zmeny" : "Save changes",
+    exact: true,
+  });
+
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  );
+  const before = await Promise.all([
+    title.boundingBox(),
+    cancel.boundingBox(),
+    submit.boundingBox(),
+  ]);
+  const body = dialog.locator('[data-slot="dialog-body"]');
+  await body.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  expect(await body.evaluate((element) => element.scrollTop)).toBeGreaterThan(
+    0,
+  );
+  expect(
+    await Promise.all([
+      title.boundingBox(),
+      cancel.boundingBox(),
+      submit.boundingBox(),
+    ]),
+  ).toEqual(before);
+  for (const control of [title, cancel, submit])
+    await expect(control).toBeInViewport({ ratio: 1 });
+  await cancel.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(add).toBeFocused();
 });
 
 test("invalid reviewer drafts stay local and discarding clears the next dialog", async ({
@@ -49,29 +110,37 @@ test("invalid reviewer drafts stay local and discarding clears the next dialog",
 }, info) => {
   const lng = info.project.metadata.language;
   const sk = lng === "sk";
+
   const add = page.getByRole("button", {
     name: sk ? "Pridať recenzenta" : "Add reviewer",
     exact: true,
   });
+
   const dialog = page.locator('[data-slot="dialog-content"]');
   await openAfterHydration(page, `/${lng}/reviewers`, add);
+
   const name = dialog.getByLabel(sk ? "Meno a tituly" : "Name and titles", {
     exact: true,
   });
+
   const email = dialog.getByLabel("E-mail", { exact: true });
   await expect(name).toBeVisible();
   await name.fill("Unsubmitted browser test");
   await email.fill("invalid-email");
   const blockedRequests: string[] = [];
+
   const blockRequests = async (route: Route) => {
     if (["POST", "PUT", "PATCH", "DELETE"].includes(route.request().method())) {
       // Next.js read actions also use POST; do not label every blocked request
       // a mutation. Keep the guard scoped to validation after the dialog opens.
       blockedRequests.push(route.request().method());
+
       await route.abort();
     } else await route.fallback();
   };
+
   await page.route("**/*", blockRequests);
+
   try {
     await dialog
       .getByRole("button", {
@@ -87,6 +156,7 @@ test("invalid reviewer drafts stay local and discarding clears the next dialog",
   } finally {
     await page.unroute("**/*", blockRequests);
   }
+
   await expect(name).toHaveValue("Unsubmitted browser test");
   await dialog
     .getByRole("button", { name: sk ? "Zrušiť" : "Cancel", exact: true })
@@ -121,6 +191,7 @@ test("reviewer and form search live in the header and support keyboard dismissal
 }, info) => {
   const lng = info.project.metadata.language;
   const sk = lng === "sk";
+
   for (const [route, label] of [
     ["reviewers", sk ? "Hľadať recenzenta" : "Find a reviewer"],
     ["forms", sk ? "Hľadať formulár" : "Find a form"],
@@ -165,12 +236,12 @@ test("submission header search clears on settings navigation", async ({
   const lng = info.project.metadata.language;
   const sk = lng === "sk";
   await page.goto(`/${lng}/conferences/${conferenceSlug}/reviews`);
-  const search = page
-    .locator("header")
-    .getByRole("button", {
-      name: sk ? "Hľadať príspevok" : "Find a submission",
-      exact: true,
-    });
+
+  const search = page.locator("header").getByRole("button", {
+    name: sk ? "Hľadať príspevok" : "Find a submission",
+    exact: true,
+  });
+
   await expect(search).toBeVisible();
   await page
     .getByRole("link", {

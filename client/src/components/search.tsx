@@ -4,7 +4,13 @@ import { useDebounce } from "use-debounce";
 import { useParams } from "next/navigation";
 import useMounted from "@/hooks/use-mounted";
 import { useTranslation } from "@/hooks/use-translation";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import {
   Combobox,
   ComboboxInput,
@@ -97,8 +103,10 @@ export default function SearchComponent<
       >
         <Icon name="magnifying-glass" />
       </DialogTrigger>
-      <DialogContent className="sm:max-w-xl">
-        <DialogTitle>{placeholder ?? t("search")}</DialogTitle>
+      <DialogContent className="sm:max-w-xl" closeLabel={t("close")}>
+        <DialogHeader className="pr-8">
+          <DialogTitle>{placeholder ?? t("search")}</DialogTitle>
+        </DialogHeader>
         <Combobox<TOption>
           items={options}
           filter={null}
@@ -132,14 +140,14 @@ export default function SearchComponent<
             showTrigger={false}
             aria-label={placeholder ?? t("search")}
             placeholder={placeholder}
-            className="h-11"
+            className="h-11 shrink-0"
           />
           {loading && text && (
             <div role="status" className="p-3">
               <Spinner />
             </div>
           )}
-          <ComboboxList className="max-h-80">
+          <ComboboxList className="min-h-0 max-h-80">
             {options.map((option) => (
               <ComboboxItem
                 key={option.id}

@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import type { z } from "zod";
 import { PasswordInput } from "@/components/form/password-input";
 
@@ -115,7 +116,7 @@ export default function UserForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 sm:w-96"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 sm:w-96"
           onSubmit={methods.handleSubmit(
             async (val) => {
               const { error, url: cvUrl } = await uploadOrDelete(
@@ -216,305 +217,314 @@ export default function UserForm({
             (errors) => console.log(errors),
           )}
         >
-          {path.includes("update") && (
-            <FormField<FormValues, "avatar"> name="avatar">
-              {({ field, controlProps, initialize, onError }) => (
-                <AvatarInput
-                  {...field}
-                  {...controlProps}
-                  avatarUrl={user?.avatarUrl ? user.avatarUrl : undefined}
-                  onLoad={initialize}
-                  onError={onError}
-                  buttonLabel={"Fotka"}
-                  aria-label={"Fotka"}
-                />
-              )}
-            </FormField>
-          )}
-          <FormField<FormValues, "name"> name="name" label={t("name")}>
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                autoComplete="name"
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
+          <ModalBody className="space-y-6">
+            {path.includes("update") && (
+              <FormField<FormValues, "avatar"> name="avatar">
+                {({ field, controlProps, initialize, onError }) => (
+                  <AvatarInput
+                    {...field}
+                    {...controlProps}
+                    avatarUrl={user?.avatarUrl ? user.avatarUrl : undefined}
+                    onLoad={initialize}
+                    onError={onError}
+                    buttonLabel={"Fotka"}
+                    aria-label={"Fotka"}
+                  />
+                )}
+              </FormField>
             )}
-          </FormField>
-          <UniversityOrganization />
-          <FormField<FormValues, "email"> name="email" label={t("email")}>
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                autoComplete="email"
-                value={field.value ?? ""}
-              />
-            )}
-          </FormField>
-
-          {path.includes("users") && (
-            <FormField<FormValues, "access"> name="access" label="Access">
+            <FormField<FormValues, "name"> name="name" label={t("name")}>
               {({ field, controlProps }) => (
-                <Select
+                <Input
                   {...field}
                   {...controlProps}
-                  multiple
-                  options={[
-                    { name: Access.Admin, value: Access.Admin },
-                    {
-                      name: Access.ConferenceAttendee,
-                      value: Access.ConferenceAttendee,
-                    },
-                    { name: Access.Organization, value: Access.Organization },
-                    { name: Access.Student, value: Access.Student },
-                  ]}
+                  autoComplete="name"
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
                 />
               )}
             </FormField>
-          )}
+            <UniversityOrganization />
+            <FormField<FormValues, "email"> name="email" label={t("email")}>
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  autoComplete="email"
+                  value={field.value ?? ""}
+                />
+              )}
+            </FormField>
 
-          <FormField<FormValues, "telephone">
-            name="telephone"
-            label={t("phone")}
-          >
-            {({ field, controlProps }) => (
-              <PhoneInput {...field} {...controlProps} />
-            )}
-          </FormField>
-          <FormField<FormValues, "organization">
-            name="organization"
-            label={t("org")}
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                autoComplete="off"
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-
-          {(path.includes("users") ||
-            user?.access.includes(Access.Student)) && (
-            <>
-              <div className="flex gap-2">
-                <FormField<FormValues, "address.street">
-                  name="address.street"
-                  label={t("street", { ns: "common" })}
-                >
-                  {({ field, controlProps }) => (
-                    <Input
-                      {...field}
-                      {...controlProps}
-                      autoComplete="address-line1"
-                      value={inputValue(field.value, undefined)}
-                      onChange={(event) => {
-                        field.onChange(inputChange(event));
-                      }}
-                    />
-                  )}
-                </FormField>
-                <FormField<FormValues, "address.city">
-                  name="address.city"
-                  label={t("city", { ns: "common" })}
-                >
-                  {({ field, controlProps }) => (
-                    <Input
-                      {...field}
-                      {...controlProps}
-                      autoComplete="address-level2"
-                      value={inputValue(field.value, undefined)}
-                      onChange={(event) => {
-                        field.onChange(inputChange(event));
-                      }}
-                    />
-                  )}
-                </FormField>
-              </div>
-              <div className="flex gap-2">
-                <FormField<FormValues, "address.postal">
-                  name="address.postal"
-                  label={t("postal", { ns: "common" })}
-                >
-                  {({ field, controlProps }) => (
-                    <Input
-                      {...field}
-                      {...controlProps}
-                      autoComplete="postal-code"
-                      value={inputValue(field.value, undefined)}
-                      onChange={(event) => {
-                        field.onChange(inputChange(event));
-                      }}
-                    />
-                  )}
-                </FormField>
-                <FormField<FormValues, "address.country">
-                  name="address.country"
-                  label={t("country", { ns: "common" })}
-                >
-                  {({ field, controlProps }) => (
-                    <Input
-                      {...field}
-                      {...controlProps}
-                      autoComplete="country"
-                      value={inputValue(field.value, undefined)}
-                      onChange={(event) => {
-                        field.onChange(inputChange(event));
-                      }}
-                    />
-                  )}
-                </FormField>
-              </div>
-
-              <FormField<FormValues, "studyProgramme">
-                name="studyProgramme"
-                label="Ročník"
-              >
+            {path.includes("users") && (
+              <FormField<FormValues, "access"> name="access" label="Access">
                 {({ field, controlProps }) => (
                   <Select
                     {...field}
                     {...controlProps}
+                    multiple
                     options={[
+                      { name: Access.Admin, value: Access.Admin },
                       {
-                        name: "1. bakalársky",
-                        value: StudyProgramme.Bachelor1,
+                        name: Access.ConferenceAttendee,
+                        value: Access.ConferenceAttendee,
                       },
-                      {
-                        name: "2. bakalársky",
-                        value: StudyProgramme.Bachelor2,
-                      },
-                      {
-                        name: "3. bakalársky",
-                        value: StudyProgramme.Bachelor3,
-                      },
-                      { name: "1. magisterský", value: StudyProgramme.Master1 },
-                      { name: "2. magisterský", value: StudyProgramme.Master2 },
+                      { name: Access.Organization, value: Access.Organization },
+                      { name: Access.Student, value: Access.Student },
                     ]}
                   />
                 )}
               </FormField>
-            </>
-          )}
+            )}
 
-          {(path.includes("users") ||
-            path.includes("profile") ||
-            namespace === "profile") && (
-            <FormField<FormValues, "files"> name="files" label="CV.pdf">
-              {({ field, controlProps, initialize, onError }) => (
-                <MultipleFileUploadField
-                  {...field}
-                  {...controlProps}
-                  maxFiles={1}
-                  accept={{
-                    "application/pdf": [".pdf"],
-                  }}
-                  fileSources={{ resumes: user?.cvUrl }}
-                  onLoad={initialize}
-                  onError={onError}
-                />
-              )}
-            </FormField>
-          )}
-
-          {!path.includes("profile") && namespace !== "profile" && (
-            <>
-              <FormField<FormValues, "password">
-                name="password"
-                label={t("password")}
-              >
-                {({ field, controlProps }) => (
-                  <PasswordInput
-                    {...field}
-                    {...controlProps}
-                    autoComplete="current-password"
-                    value={inputValue(field.value, "password")}
-                    onChange={(event) => {
-                      field.onChange(inputChange(event));
-                    }}
-                  />
-                )}
-              </FormField>
-              <FormField<FormValues, "confirmPass">
-                name="confirmPass"
-                label={t("confirmPass")}
-              >
-                {({ field, controlProps }) => (
-                  <PasswordInput
-                    {...field}
-                    {...controlProps}
-                    autoComplete="current-password"
-                    value={inputValue(field.value, "password")}
-                    onChange={(event) => {
-                      field.onChange(inputChange(event));
-                    }}
-                  />
-                )}
-              </FormField>
-            </>
-          )}
-
-          {path.includes("register") && (
-            <FormField<FormValues, "privacy">
-              name="privacy"
-              label={
-                <Trans
-                  i18nKey={"privacy"}
-                  t={t}
-                  components={{
-                    privacy: (
-                      <a
-                        key={0}
-                        onClick={(e) => e.stopPropagation()}
-                        target="_blank"
-                        href="https://uniba.sk/ochrana-osobnych-udajov/"
-                        className={cn([
-                          "text-sm font-semibold text-primary hover:text-primary/90 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                          "dark:text-primary dark:hover:text-primary/90 dark:focus:ring-offset-background dark:focus:ring-ring",
-                        ])}
-                      />
-                    ),
-                  }}
-                />
-              }
-              layout="inline"
+            <FormField<FormValues, "telephone">
+              name="telephone"
+              label={t("phone")}
             >
               {({ field, controlProps }) => (
-                <Checkbox
-                  name={field.name}
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                  disabled={field.disabled}
-                  onCheckedChange={field.onChange}
+                <PhoneInput {...field} {...controlProps} />
+              )}
+            </FormField>
+            <FormField<FormValues, "organization">
+              name="organization"
+              label={t("org")}
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
                   {...controlProps}
-                  checked={Boolean(field.value)}
+                  autoComplete="off"
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
                 />
               )}
             </FormField>
-          )}
 
-          <Button
-            className="w-full items-center justify-center gap-2"
-            type="submit"
-            size="sm"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
+            {(path.includes("users") ||
+              user?.access.includes(Access.Student)) && (
               <>
-                <Spinner inverted />
-                {t("submitting")}
+                <div className="flex gap-2">
+                  <FormField<FormValues, "address.street">
+                    name="address.street"
+                    label={t("street", { ns: "common" })}
+                  >
+                    {({ field, controlProps }) => (
+                      <Input
+                        {...field}
+                        {...controlProps}
+                        autoComplete="address-line1"
+                        value={inputValue(field.value, undefined)}
+                        onChange={(event) => {
+                          field.onChange(inputChange(event));
+                        }}
+                      />
+                    )}
+                  </FormField>
+                  <FormField<FormValues, "address.city">
+                    name="address.city"
+                    label={t("city", { ns: "common" })}
+                  >
+                    {({ field, controlProps }) => (
+                      <Input
+                        {...field}
+                        {...controlProps}
+                        autoComplete="address-level2"
+                        value={inputValue(field.value, undefined)}
+                        onChange={(event) => {
+                          field.onChange(inputChange(event));
+                        }}
+                      />
+                    )}
+                  </FormField>
+                </div>
+                <div className="flex gap-2">
+                  <FormField<FormValues, "address.postal">
+                    name="address.postal"
+                    label={t("postal", { ns: "common" })}
+                  >
+                    {({ field, controlProps }) => (
+                      <Input
+                        {...field}
+                        {...controlProps}
+                        autoComplete="postal-code"
+                        value={inputValue(field.value, undefined)}
+                        onChange={(event) => {
+                          field.onChange(inputChange(event));
+                        }}
+                      />
+                    )}
+                  </FormField>
+                  <FormField<FormValues, "address.country">
+                    name="address.country"
+                    label={t("country", { ns: "common" })}
+                  >
+                    {({ field, controlProps }) => (
+                      <Input
+                        {...field}
+                        {...controlProps}
+                        autoComplete="country"
+                        value={inputValue(field.value, undefined)}
+                        onChange={(event) => {
+                          field.onChange(inputChange(event));
+                        }}
+                      />
+                    )}
+                  </FormField>
+                </div>
+
+                <FormField<FormValues, "studyProgramme">
+                  name="studyProgramme"
+                  label="Ročník"
+                >
+                  {({ field, controlProps }) => (
+                    <Select
+                      {...field}
+                      {...controlProps}
+                      options={[
+                        {
+                          name: "1. bakalársky",
+                          value: StudyProgramme.Bachelor1,
+                        },
+                        {
+                          name: "2. bakalársky",
+                          value: StudyProgramme.Bachelor2,
+                        },
+                        {
+                          name: "3. bakalársky",
+                          value: StudyProgramme.Bachelor3,
+                        },
+                        {
+                          name: "1. magisterský",
+                          value: StudyProgramme.Master1,
+                        },
+                        {
+                          name: "2. magisterský",
+                          value: StudyProgramme.Master2,
+                        },
+                      ]}
+                    />
+                  )}
+                </FormField>
               </>
-            ) : (
-              t("submit")
             )}
-          </Button>
+
+            {(path.includes("users") ||
+              path.includes("profile") ||
+              namespace === "profile") && (
+              <FormField<FormValues, "files"> name="files" label="CV.pdf">
+                {({ field, controlProps, initialize, onError }) => (
+                  <MultipleFileUploadField
+                    {...field}
+                    {...controlProps}
+                    maxFiles={1}
+                    accept={{
+                      "application/pdf": [".pdf"],
+                    }}
+                    fileSources={{ resumes: user?.cvUrl }}
+                    onLoad={initialize}
+                    onError={onError}
+                  />
+                )}
+              </FormField>
+            )}
+
+            {!path.includes("profile") && namespace !== "profile" && (
+              <>
+                <FormField<FormValues, "password">
+                  name="password"
+                  label={t("password")}
+                >
+                  {({ field, controlProps }) => (
+                    <PasswordInput
+                      {...field}
+                      {...controlProps}
+                      autoComplete="current-password"
+                      value={inputValue(field.value, "password")}
+                      onChange={(event) => {
+                        field.onChange(inputChange(event));
+                      }}
+                    />
+                  )}
+                </FormField>
+                <FormField<FormValues, "confirmPass">
+                  name="confirmPass"
+                  label={t("confirmPass")}
+                >
+                  {({ field, controlProps }) => (
+                    <PasswordInput
+                      {...field}
+                      {...controlProps}
+                      autoComplete="current-password"
+                      value={inputValue(field.value, "password")}
+                      onChange={(event) => {
+                        field.onChange(inputChange(event));
+                      }}
+                    />
+                  )}
+                </FormField>
+              </>
+            )}
+
+            {path.includes("register") && (
+              <FormField<FormValues, "privacy">
+                name="privacy"
+                label={
+                  <Trans
+                    i18nKey={"privacy"}
+                    t={t}
+                    components={{
+                      privacy: (
+                        <a
+                          key={0}
+                          onClick={(e) => e.stopPropagation()}
+                          target="_blank"
+                          href="https://uniba.sk/ochrana-osobnych-udajov/"
+                          className={cn([
+                            "text-sm font-semibold text-primary hover:text-primary/90 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                            "dark:text-primary dark:hover:text-primary/90 dark:focus:ring-offset-background dark:focus:ring-ring",
+                          ])}
+                        />
+                      ),
+                    }}
+                  />
+                }
+                layout="inline"
+              >
+                {({ field, controlProps }) => (
+                  <Checkbox
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    disabled={field.disabled}
+                    onCheckedChange={field.onChange}
+                    {...controlProps}
+                    checked={Boolean(field.value)}
+                  />
+                )}
+              </FormField>
+            )}
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              className="w-full items-center justify-center gap-2"
+              type="submit"
+              size="sm"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <>
+                  <Spinner inverted />
+                  {t("submitting")}
+                </>
+              ) : (
+                t("submit")
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

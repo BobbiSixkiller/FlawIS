@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 import { useTranslation } from "@/hooks/use-translation";
 
@@ -66,7 +67,7 @@ export default function CourseSessionForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 max-w-2xl w-full"
+          className="flex min-h-0 min-w-0 flex-col gap-4 max-w-2xl w-full"
           onSubmit={methods.handleSubmit(
             async (vals) => {
               console.log(vals);
@@ -94,67 +95,70 @@ export default function CourseSessionForm({
             (errs) => console.log(errs),
           )}
         >
-          <FormField<FormValues, "name"> name="name" label="Nazov terminu">
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </FormField>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <FormField<FormValues, "start"> name="start" label="Zaciatok">
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "name"> name="name" label="Nazov terminu">
               {({ field, controlProps }) => (
-                <Input
+                <Textarea
                   {...field}
                   {...controlProps}
-                  type="datetime-local"
-                  value={inputValue(field.value, "datetime-local")}
-                  onChange={(event) => {
-                    field.onChange(inputChange(event));
-                  }}
+                  value={field.value ?? ""}
                 />
               )}
             </FormField>
-            <FormField<FormValues, "end"> name="end" label="Koniec">
+            <div className="flex flex-col sm:flex-row gap-4">
+              <FormField<FormValues, "start"> name="start" label="Zaciatok">
+                {({ field, controlProps }) => (
+                  <Input
+                    {...field}
+                    {...controlProps}
+                    type="datetime-local"
+                    value={inputValue(field.value, "datetime-local")}
+                    onChange={(event) => {
+                      field.onChange(inputChange(event));
+                    }}
+                  />
+                )}
+              </FormField>
+              <FormField<FormValues, "end"> name="end" label="Koniec">
+                {({ field, controlProps }) => (
+                  <Input
+                    {...field}
+                    {...controlProps}
+                    type="datetime-local"
+                    value={inputValue(field.value, "datetime-local")}
+                    onChange={(event) => {
+                      field.onChange(inputChange(event));
+                    }}
+                  />
+                )}
+              </FormField>{" "}
+            </div>
+            <FormField<FormValues, "description"> name="description">
               {({ field, controlProps }) => (
-                <Input
+                <TiptapEditor
                   {...field}
                   {...controlProps}
-                  type="datetime-local"
-                  value={inputValue(field.value, "datetime-local")}
-                  onChange={(event) => {
-                    field.onChange(inputChange(event));
-                  }}
+                  aria-label={t("editor.label")}
+                  className="sm:w-[580px] md:w-[672px]"
                 />
               )}
-            </FormField>{" "}
-          </div>
-          <FormField<FormValues, "description"> name="description">
-            {({ field, controlProps }) => (
-              <TiptapEditor
-                {...field}
-                {...controlProps}
-                aria-label={t("editor.label")}
-                className="sm:w-[580px] md:w-[672px]"
-              />
-            )}
-          </FormField>
-
-          <Button
-            type="submit"
-            disabled={methods.formState.isSubmitting}
-            className="w-full"
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : courseSession ? (
-              "Aktualizovat"
-            ) : (
-              "Vytvorit"
-            )}
-          </Button>
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              disabled={methods.formState.isSubmitting}
+              className="w-full"
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : courseSession ? (
+                "Aktualizovat"
+              ) : (
+                "Vytvorit"
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

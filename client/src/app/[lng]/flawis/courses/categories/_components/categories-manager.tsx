@@ -1,33 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import ConfirmDeleteForm from "@/components/form/confirm-delete-form";
+import { localizedText } from "@/lib/i18n/text";
 import Modal from "@/components/modal";
 import ModalTrigger from "@/components/modal-trigger";
 import Icon from "@/components/icon";
-import { useMessageStore } from "@/stores/messageStore";
 import { deleteCategoryAction } from "../../actions";
 import CategoryForm from "./category-form";
 import { CategoryFragment } from "@/lib/graphql/generated/graphql";
 
 const CREATE_DIALOG_ID = "create-category";
 const EDIT_DIALOG_ID = "edit-category";
+const DELETE_DIALOG_ID = "delete-category";
 
 export default function CategoriesManager({
   initialCategories,
+  lng,
 }: {
   initialCategories: CategoryFragment[];
+  lng: string;
 }) {
-  const [editingCategory, setEditingCategory] = useState<
+  const [selectedCategory, setSelectedCategory] = useState<
     CategoryFragment | undefined
   >(undefined);
-  const setMessage = useMessageStore((s) => s.setMessage);
-
-  async function handleDelete(category: CategoryFragment) {
-    if (!confirm(`Naozaj chcete zmazať kategóriu: ${category.name}?`)) return;
-    const res = await deleteCategoryAction({ id: category.id });
-    setMessage(res.message, res.success);
-  }
+  const t = localizedText(lng);
 
   return (
     <div className="space-y-4">
@@ -72,17 +69,22 @@ export default function CategoriesManager({
                         dialogId={EDIT_DIALOG_ID}
                         size="icon"
                         variant="ghost"
-                        onClick={() => setEditingCategory(cat)}
+                        onClick={() => setSelectedCategory(cat)}
                       >
                         <Icon name="pencil" className="size-4" />
                       </ModalTrigger>
-                      <Button
+                      <ModalTrigger
+                        dialogId={DELETE_DIALOG_ID}
                         size="icon"
                         variant="destructive"
-                        onClick={() => handleDelete(cat)}
+                        aria-label={t(
+                          `Zmazať kategóriu ${cat.name}`,
+                          `Delete category ${cat.name}`,
+                        )}
+                        onClick={() => setSelectedCategory(cat)}
                       >
                         <Icon name="trash" className="size-4" />
-                      </Button>
+                      </ModalTrigger>
                     </div>
                   </td>
                 </tr>
@@ -96,8 +98,24 @@ export default function CategoriesManager({
         <CategoryForm dialogId={CREATE_DIALOG_ID} />
       </Modal>
 
+      <Modal
+        dialogId={DELETE_DIALOG_ID}
+        title={t("Zmazať kategóriu", "Delete category")}
+      >
+        {selectedCategory && (
+          <ConfirmDeleteForm
+            dialogId={DELETE_DIALOG_ID}
+            text={t(
+              `Naozaj chcete zmazať kategóriu ${selectedCategory.name}?`,
+              `Delete the category ${selectedCategory.name}?`,
+            )}
+            action={() => deleteCategoryAction({ id: selectedCategory.id })}
+          />
+        )}
+      </Modal>
+
       <Modal dialogId={EDIT_DIALOG_ID} title="Upraviť kategóriu">
-        <CategoryForm dialogId={EDIT_DIALOG_ID} category={editingCategory} />
+        <CategoryForm dialogId={EDIT_DIALOG_ID} category={selectedCategory} />
       </Modal>
     </div>
   );

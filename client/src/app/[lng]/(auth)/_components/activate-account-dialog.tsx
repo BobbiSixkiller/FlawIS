@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import { useEffect, useTransition } from "react";
 import { UserFragment } from "@/lib/graphql/generated/graphql";
@@ -61,19 +62,22 @@ export default function ActivateAccountDialog({
 
   return (
     <Modal dialogId={dialogId} title={t("heading")} togglerHidden>
-      <div className="flex flex-col gap-4 sm:max-w-96">
-        <p>{t("body")}</p>
-
-        <Button
-          className="w-full"
-          type="button"
-          size="sm"
-          disabled={isPending}
-          onClick={onClick}
-        >
-          {isPending ? <Spinner inverted /> : t("button")}
-        </Button>
-      </div>
+      <>
+        <ModalBody className="sm:max-w-96">
+          <p>{t("body")}</p>
+        </ModalBody>
+        <ModalFooter pending={isPending}>
+          <Button
+            className="w-full"
+            type="button"
+            size="sm"
+            disabled={isPending}
+            onClick={onClick}
+          >
+            {isPending ? <Spinner inverted /> : t("button")}
+          </Button>
+        </ModalFooter>
+      </>
     </Modal>
   );
 }

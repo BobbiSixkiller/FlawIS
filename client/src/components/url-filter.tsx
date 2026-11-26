@@ -43,6 +43,7 @@ export default function UrlFilter({
     searchParams.toString(),
   );
   const params = new URLSearchParams(optimisticQuery);
+
   const activeCount = filters.reduce((count, filter) => {
     if (filter.type === "boolean")
       return count + Number(params.get(filter.queryKey) === "true");
@@ -50,14 +51,17 @@ export default function UrlFilter({
       return count + Number(Boolean(params.get(filter.queryKey)));
     return count + new Set(params.getAll(filter.queryKey).filter(Boolean)).size;
   }, 0);
+
   const hasFilters = filters.some((filter) => params.has(filter.queryKey));
 
   function updateParams(modifier: (next: URLSearchParams) => void) {
     const next = new URLSearchParams(optimisticQuery);
     modifier(next);
     const query = next.toString();
+
     startTransition(() => {
       setOptimisticQuery(query);
+
       router.replace(query ? `${pathname}?${query}` : pathname, {
         scroll: false,
       });
@@ -70,6 +74,7 @@ export default function UrlFilter({
         ...new Set(next.getAll(filter.queryKey).filter(Boolean)),
       ];
       next.delete(filter.queryKey);
+
       if (filter.type === "multi") {
         const values = current.includes(value)
           ? current.filter((item) => item !== value)
@@ -117,9 +122,9 @@ export default function UrlFilter({
           {...overlayPosition(anchor ?? { to: "bottom end", gap: 8 })}
           role="dialog"
           aria-label={label ?? t("urlFilter.label")}
-          className="z-30 max-h-[min(24rem,60vh)] w-80 max-w-[calc(100vw-3rem)] origin-top-right overflow-y-auto rounded-2xl border border-border bg-card p-3 text-sm text-foreground shadow-lg transition duration-150 ease-out data-closed:scale-95 data-closed:opacity-0 motion-reduce:transition-none dark:border-border dark:bg-card dark:text-foreground"
+          className="z-30 flex max-h-[min(24rem,60dvh,var(--available-height))] flex-col w-80 max-w-[calc(100vw-3rem)] origin-top-right overflow-hidden rounded-2xl border border-border bg-card p-3 text-sm text-foreground shadow-lg transition duration-150 ease-out data-closed:scale-95 data-closed:opacity-0 motion-reduce:transition-none dark:border-border dark:bg-card dark:text-foreground"
         >
-          <div className="space-y-3">
+          <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-1">
             {filters.map((filter) =>
               filter.type === "boolean" ? (
                 <FilterSwitch
@@ -172,7 +177,7 @@ export default function UrlFilter({
               ),
             )}
           </div>
-          <div className="mt-3 flex justify-end border-t border-border pt-3 dark:border-border">
+          <div className="mt-3 flex shrink-0 justify-end border-t border-border pt-3 dark:border-border">
             <Button
               variant="ghost"
               size="sm"

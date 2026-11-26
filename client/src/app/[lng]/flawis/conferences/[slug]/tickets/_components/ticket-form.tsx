@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField, LocalizedFormField } from "@/components/form/form";
@@ -69,7 +70,7 @@ export default function TicketForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 w-full sm:w-96"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 w-full sm:w-96"
           onSubmit={methods.handleSubmit(async (data) => {
             let res;
 
@@ -86,102 +87,105 @@ export default function TicketForm({
             }
           })}
         >
-          <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.name`>
-            name={`translations.${lng as "sk" | "en"}.name`}
-            lng={lng}
-            label="Nazov listku"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                value={inputValue(field.value, undefined)}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </LocalizedFormField>
-          <LocalizedFormField<
-            FormValues,
-            `translations.${"sk" | "en"}.description`
-          >
-            name={`translations.${lng as "sk" | "en"}.description`}
-            lng={lng}
-            label="Popis listku"
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </LocalizedFormField>
-          <FormField<FormValues, "price">
-            name="price"
-            label="Cena v centoch s DPH"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="number"
-                value={inputValue(field.value, "number")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "online">
-            name="online"
-            label="Online"
-            layout="inline"
-          >
-            {({ field, controlProps }) => (
-              <Checkbox
-                name={field.name}
-                ref={field.ref}
-                onBlur={field.onBlur}
-                disabled={field.disabled}
-                onCheckedChange={field.onChange}
-                {...controlProps}
-                checked={Boolean(field.value)}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "withSubmission">
-            name="withSubmission"
-            label="S prispevkom"
-            layout="inline"
-          >
-            {({ field, controlProps }) => (
-              <Checkbox
-                name={field.name}
-                ref={field.ref}
-                onBlur={field.onBlur}
-                disabled={field.disabled}
-                onCheckedChange={field.onChange}
-                {...controlProps}
-                checked={Boolean(field.value)}
-              />
-            )}
-          </FormField>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : ticket ? (
-              "Aktualizovat listok"
-            ) : (
-              "Vytvorit listok"
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.name`>
+              name={`translations.${lng as "sk" | "en"}.name`}
+              lng={lng}
+              label="Nazov listku"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  value={inputValue(field.value, undefined)}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </LocalizedFormField>
+            <LocalizedFormField<
+              FormValues,
+              `translations.${"sk" | "en"}.description`
+            >
+              name={`translations.${lng as "sk" | "en"}.description`}
+              lng={lng}
+              label="Popis listku"
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </LocalizedFormField>
+            <FormField<FormValues, "price">
+              name="price"
+              label="Cena v centoch s DPH"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="number"
+                  value={inputValue(field.value, "number")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "online">
+              name="online"
+              label="Online"
+              layout="inline"
+            >
+              {({ field, controlProps }) => (
+                <Checkbox
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  disabled={field.disabled}
+                  onCheckedChange={field.onChange}
+                  {...controlProps}
+                  checked={Boolean(field.value)}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "withSubmission">
+              name="withSubmission"
+              label="S prispevkom"
+              layout="inline"
+            >
+              {({ field, controlProps }) => (
+                <Checkbox
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  disabled={field.disabled}
+                  onCheckedChange={field.onChange}
+                  {...controlProps}
+                  checked={Boolean(field.value)}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : ticket ? (
+                "Aktualizovat listok"
+              ) : (
+                "Vytvorit listok"
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

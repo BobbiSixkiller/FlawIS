@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -39,7 +40,7 @@ export default function RegistrationInviteForm({
     <FormContainer defaultValues={{ emails: [] }} schema={schema}>
       {(methods) => (
         <form
-          className="space-y-6 mt-4 w-full sm:w-96 mx-auto"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 w-full sm:w-96"
           onSubmit={methods.handleSubmit(
             async ({ emails }) => {
               const res = await sendInvites({ input: { emails } });
@@ -67,37 +68,40 @@ export default function RegistrationInviteForm({
             },
           )}
         >
-          <FormField<FormValues, "emails"> name="emails">
-            {({ field, controlProps, onError, itemErrors }) => (
-              <GenericCombobox<{ id: number; val: string }, string>
-                {...field}
-                {...controlProps}
-                placeholder="Email adresy organizacii pre staze..."
-                allowCreateNewOptions
-                multiple
-                lng={lng}
-                defaultOptions={[]}
-                getOptionLabel={(opt) => opt.val}
-                renderOption={(opt, props) => <span>{opt.val}</span>}
-                getOptionValue={(opt) => opt?.val ?? ""}
-                onError={onError}
-                itemErrors={itemErrors}
-              />
-            )}
-          </FormField>
-
-          <Button
-            className="w-full"
-            type="submit"
-            size="sm"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : (
-              t("confirm")
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "emails"> name="emails">
+              {({ field, controlProps, onError, itemErrors }) => (
+                <GenericCombobox<{ id: number; val: string }, string>
+                  {...field}
+                  {...controlProps}
+                  placeholder="Email adresy organizacii pre staze..."
+                  allowCreateNewOptions
+                  multiple
+                  lng={lng}
+                  defaultOptions={[]}
+                  getOptionLabel={(opt) => opt.val}
+                  renderOption={(opt, props) => <span>{opt.val}</span>}
+                  getOptionValue={(opt) => opt?.val ?? ""}
+                  onError={onError}
+                  itemErrors={itemErrors}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              className="w-full"
+              type="submit"
+              size="sm"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                t("confirm")
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

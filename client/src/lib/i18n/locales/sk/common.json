@@ -41,6 +41,8 @@
     "empty": "Nie sú dostupné žiadne možnosti.",
     "updating": "Aktualizujú sa výsledky…"
   },
+  "close": "Zavrieť",
+  "cancel": "Zrušiť",
   "dialog": "Dialóg",
   "requestFailed": "Možnosti sa nepodarilo načítať. Skúste to znova.",
   "remove": "Odstrániť",

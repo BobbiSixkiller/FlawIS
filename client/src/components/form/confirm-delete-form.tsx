@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export default function ConfirmDeleteForm<TData>({
 
   return (
     <form
-      className="space-y-6 w-full max-w-sm"
+      className="flex min-h-0 min-w-0 flex-col gap-4 w-full max-w-sm"
       action={() =>
         startTransition(async () => {
           const res = await action();
@@ -43,15 +44,19 @@ export default function ConfirmDeleteForm<TData>({
         })
       }
     >
-      <p>{text}</p>
-      <Button
-        variant="destructive"
-        type="submit"
-        disabled={isPending}
-        className="w-full"
-      >
-        {isPending ? <Spinner inverted /> : t("confirm")}
-      </Button>
+      <ModalBody className="space-y-6">
+        <p>{text}</p>
+      </ModalBody>
+      <ModalFooter pending={isPending}>
+        <Button
+          variant="destructive"
+          type="submit"
+          disabled={isPending}
+          className="w-full"
+        >
+          {isPending ? <Spinner inverted /> : t("confirm")}
+        </Button>
+      </ModalFooter>
     </form>
   );
 }

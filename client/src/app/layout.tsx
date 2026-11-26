@@ -1,4 +1,5 @@
 import "./globals.css";
+import type { Viewport } from "next";
 import localFont from "next/font/local";
 import { dir } from "i18next";
 import { cookies, headers } from "next/headers";
@@ -16,6 +17,8 @@ import {
   systemThemeScript,
   themeCookieName,
 } from "@/lib/theme";
+
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 const UKsans = localFont({
   src: [

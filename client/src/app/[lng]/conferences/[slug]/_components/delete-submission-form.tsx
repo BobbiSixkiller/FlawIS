@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import { useContext, useTransition } from "react";
 import { SubmissionFragment } from "@/lib/graphql/generated/graphql";
@@ -38,21 +39,24 @@ export default function DeleteSubmissionForm({
   }
 
   return (
-    <div className="w-80 space-y-6 sm:w-96">
-      <h1>
-        {t("deleteConfirm", {
-          name: submission.translations[lng as "sk" | "en"]?.name,
-        })}
-      </h1>
-
-      <Button
-        type="button"
-        className="w-full"
-        onClick={handleClick}
-        disabled={pending}
-      >
-        {pending ? <Spinner inverted /> : t("confirm")}
-      </Button>
-    </div>
+    <>
+      <ModalBody className="sm:w-96">
+        <h1>
+          {t("deleteConfirm", {
+            name: submission.translations[lng as "sk" | "en"]?.name,
+          })}
+        </h1>
+      </ModalBody>
+      <ModalFooter pending={pending}>
+        <Button
+          type="button"
+          className="w-full"
+          onClick={handleClick}
+          disabled={pending}
+        >
+          {pending ? <Spinner inverted /> : t("confirm")}
+        </Button>
+      </ModalFooter>
+    </>
   );
 }

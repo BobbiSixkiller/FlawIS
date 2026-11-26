@@ -69,12 +69,14 @@ export default function TopBar({
           >
             <SheetContent
               side="left"
-              className="gap-6 overflow-y-auto bg-sidebar p-6 text-sidebar-foreground sm:max-w-sm"
+              className="gap-6 overflow-hidden bg-sidebar p-6 text-sidebar-foreground sm:max-w-sm"
             >
-              <SheetHeader className="p-0">
+              <SheetHeader className="shrink-0 p-0">
                 <SheetTitle className="pr-8">{drawer.title}</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-1 flex-col gap-2">{drawer.content}</div>
+              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain">
+                {drawer.content}
+              </div>
             </SheetContent>
           </Sheet>
         )}

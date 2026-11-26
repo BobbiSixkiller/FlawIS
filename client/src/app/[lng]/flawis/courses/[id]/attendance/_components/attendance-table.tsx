@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import {
   Access,
@@ -11,6 +12,8 @@ import {
 } from "@/lib/graphql/generated/graphql";
 import { formatDatetimeLocal } from "@/lib/utilsClient";
 import { cn } from "@/lib/utils";
+import { useParams } from "next/navigation";
+import { useTranslation } from "@/hooks/use-translation";
 import ModalTrigger from "@/components/modal-trigger";
 import Modal from "@/components/modal";
 import {
@@ -71,6 +74,8 @@ function useAttendanceTableContext() {
 
 function AttendanceTableContainer({ children }: { children: React.ReactNode }) {
   const { sessions } = useAttendanceTableContext();
+  const { lng } = useParams<{ lng: string }>();
+  const { t } = useTranslation(lng, "common");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const [scrollState, setScrollState] = useState<ScrollState>({
@@ -162,34 +167,37 @@ function AttendanceTableContainer({ children }: { children: React.ReactNode }) {
                     dialogId={`session:${s?.id}`}
                     title={`${s?.name}, ${formatDatetimeLocal(s?.start, false)}`}
                   >
-                    <p>Zaciatok: {formatDatetimeLocal(s?.start, true)}</p>
-                    <p>Koniec: {formatDatetimeLocal(s?.end, true)}</p>
-                    {s?.description && (
-                      <div
-                        className="prose"
-                        dangerouslySetInnerHTML={{ __html: s.description }}
-                      />
-                    )}
-
-                    {isAdmin && (
-                      <>
+                    <ModalBody className="space-y-4">
+                      {" "}
+                      <p>Zaciatok: {formatDatetimeLocal(s?.start, true)}</p>
+                      <p>Koniec: {formatDatetimeLocal(s?.end, true)}</p>
+                      {s?.description && (
+                        <div
+                          className="prose"
+                          dangerouslySetInnerHTML={{ __html: s.description }}
+                        />
+                      )}
+                    </ModalBody>
+                    <ModalFooter>
+                      {isAdmin && (
                         <ModalTrigger
                           dialogId={`session:${s?.id}-edit`}
-                          size="icon"
-                          className="mt-6"
+                          variant="outline"
                         >
-                          <Icon name="pencil" className="size-5" />
+                          {t("update")}
                         </ModalTrigger>
-                        <Modal
+                      )}
+                    </ModalFooter>
+                    {isAdmin && (
+                      <Modal
+                        dialogId={`session:${s?.id}-edit`}
+                        title="Upravit termin"
+                      >
+                        <CourseSessionForm
                           dialogId={`session:${s?.id}-edit`}
-                          title="Upravit termin"
-                        >
-                          <CourseSessionForm
-                            dialogId={`session:${s?.id}-edit`}
-                            courseSession={s!}
-                          />
-                        </Modal>
-                      </>
+                          courseSession={s!}
+                        />
+                      </Modal>
                     )}
                   </Modal>
                   <Modal

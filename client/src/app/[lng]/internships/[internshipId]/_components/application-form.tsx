@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -133,57 +134,61 @@ export default function ApplicationForm({
             },
             (err) => console.log(err),
           )}
-          className="space-y-6 sm:w-96"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 sm:w-96"
         >
-          <FormField<FormValues, "semester">
-            name="semester"
-            label={"Mam zaujem stazovat v semestri"}
-          >
-            {({ field, controlProps }) => (
-              <Select
-                {...field}
-                {...controlProps}
-                options={[
-                  { name: "Zimny", value: Semester.Winter },
-                  { name: "Letny", value: Semester.Summer },
-                  { name: "Zimny aj letny", value: Semester.Both },
-                ]}
-              />
-            )}
-          </FormField>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "semester">
+              name="semester"
+              label={"Mam zaujem stazovat v semestri"}
+            >
+              {({ field, controlProps }) => (
+                <Select
+                  {...field}
+                  {...controlProps}
+                  options={[
+                    { name: "Zimny", value: Semester.Winter },
+                    { name: "Letny", value: Semester.Summer },
+                    { name: "Zimny aj letny", value: Semester.Both },
+                  ]}
+                />
+              )}
+            </FormField>
 
-          <FormField<FormValues, "files">
-            name="files"
-            label="CV, motivacny list, ine... (.pdf)"
-          >
-            {({ field, controlProps, initialize, onError }) => (
-              <MultipleFileUploadField
-                {...field}
-                {...controlProps}
-                maxFiles={5}
-                accept={{
-                  "application/pdf": [".pdf"],
-                }}
-                fileSources={{
-                  resumes: !application?.fileUrls ? user?.cvUrl : undefined,
-                  internships: application?.fileUrls,
-                }}
-                onLoad={initialize}
-                onError={onError}
-              />
-            )}
-          </FormField>
-          <Button
-            type="submit"
-            disabled={methods.formState.isSubmitting}
-            className="w-full"
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : (
-              t("submit", { ns: "common" })
-            )}
-          </Button>
+            <FormField<FormValues, "files">
+              name="files"
+              label="CV, motivacny list, ine... (.pdf)"
+            >
+              {({ field, controlProps, initialize, onError }) => (
+                <MultipleFileUploadField
+                  {...field}
+                  {...controlProps}
+                  maxFiles={5}
+                  accept={{
+                    "application/pdf": [".pdf"],
+                  }}
+                  fileSources={{
+                    resumes: !application?.fileUrls ? user?.cvUrl : undefined,
+                    internships: application?.fileUrls,
+                  }}
+                  onLoad={initialize}
+                  onError={onError}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              disabled={methods.formState.isSubmitting}
+              className="w-full"
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                t("submit", { ns: "common" })
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

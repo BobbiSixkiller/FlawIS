@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 
 import { useTransition } from "react";
 import { UserFragment } from "@/lib/graphql/generated/graphql";
@@ -33,17 +34,20 @@ export default function ImpersonateForm({
   }
 
   return (
-    <div className="space-y-6 mt-4 sm:w-96 mx-auto">
-      <h1>Prihlasit sa ako {user.name} ?</h1>
-
-      <Button
-        type="submit"
-        className="w-full"
-        onClick={handleClick}
-        disabled={pending}
-      >
-        {pending ? <Spinner inverted /> : "Potvridt"}
-      </Button>
-    </div>
+    <>
+      <ModalBody className="sm:w-96">
+        <h1>Prihlasit sa ako {user.name} ?</h1>
+      </ModalBody>
+      <ModalFooter pending={pending}>
+        <Button
+          type="button"
+          className="w-full"
+          onClick={handleClick}
+          disabled={pending}
+        >
+          {pending ? <Spinner inverted /> : "Potvridt"}
+        </Button>
+      </ModalFooter>
+    </>
   );
 }

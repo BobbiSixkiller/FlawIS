@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { LocalizedFormField } from "@/components/form/form";
@@ -59,7 +60,7 @@ export default function SectionForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 min-w-80"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 sm:min-w-80"
           onSubmit={methods.handleSubmit(async (data) => {
             let res;
 
@@ -76,40 +77,47 @@ export default function SectionForm({
             }
           })}
         >
-          <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.name`>
-            name={`translations.${lng as "sk" | "en"}.name`}
-            lng={lng}
-            label="Nazov sekcie"
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </LocalizedFormField>
-          <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.topic`>
-            name={`translations.${lng as "sk" | "en"}.topic`}
-            lng={lng}
-            label="Tema sekcie"
-          >
-            {({ field, controlProps }) => (
-              <Textarea
-                {...field}
-                {...controlProps}
-                value={field.value ?? ""}
-              />
-            )}
-          </LocalizedFormField>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? <Spinner inverted /> : "Vytvorit"}
-          </Button>
+          <ModalBody className="space-y-6">
+            <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.name`>
+              name={`translations.${lng as "sk" | "en"}.name`}
+              lng={lng}
+              label="Nazov sekcie"
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </LocalizedFormField>
+            <LocalizedFormField<FormValues, `translations.${"sk" | "en"}.topic`>
+              name={`translations.${lng as "sk" | "en"}.topic`}
+              lng={lng}
+              label="Tema sekcie"
+            >
+              {({ field, controlProps }) => (
+                <Textarea
+                  {...field}
+                  {...controlProps}
+                  value={field.value ?? ""}
+                />
+              )}
+            </LocalizedFormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                "Vytvorit"
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

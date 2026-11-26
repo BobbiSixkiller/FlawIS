@@ -1,4 +1,5 @@
 "use client";
+import { ModalBody, ModalFooter } from "@/components/form/modal-form-layout";
 import { z } from "zod";
 
 import { FormField } from "@/components/form/form";
@@ -68,7 +69,7 @@ export default function UpdateDatesForm({
     >
       {(methods) => (
         <form
-          className="space-y-6 w-full sm:w-96"
+          className="flex min-h-0 min-w-0 max-w-full flex-col gap-4 w-full sm:w-96"
           onSubmit={methods.handleSubmit(async (data) => {
             const res = await updateConferenceDates({ slug, data });
 
@@ -79,79 +80,82 @@ export default function UpdateDatesForm({
             }
           })}
         >
-          <FormField<FormValues, "start">
-            name="start"
-            label="Zaciatok konferencie"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="datetime-local"
-                value={inputValue(field.value, "datetime-local")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "end"> name="end" label="Koniec konferencie">
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="datetime-local"
-                value={inputValue(field.value, "datetime-local")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "regEnd">
-            name="regEnd"
-            label="Koniec registracie"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="datetime-local"
-                value={inputValue(field.value, "datetime-local")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-          <FormField<FormValues, "submissionDeadline">
-            name="submissionDeadline"
-            label="Deadline odovzdania prispevkov"
-          >
-            {({ field, controlProps }) => (
-              <Input
-                {...field}
-                {...controlProps}
-                type="datetime-local"
-                value={inputValue(field.value, "datetime-local")}
-                onChange={(event) => {
-                  field.onChange(inputChange(event));
-                }}
-              />
-            )}
-          </FormField>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={methods.formState.isSubmitting}
-          >
-            {methods.formState.isSubmitting ? (
-              <Spinner inverted />
-            ) : (
-              "Aktualizovat datumy"
-            )}
-          </Button>
+          <ModalBody className="space-y-6">
+            <FormField<FormValues, "start">
+              name="start"
+              label="Zaciatok konferencie"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="datetime-local"
+                  value={inputValue(field.value, "datetime-local")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "end"> name="end" label="Koniec konferencie">
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="datetime-local"
+                  value={inputValue(field.value, "datetime-local")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "regEnd">
+              name="regEnd"
+              label="Koniec registracie"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="datetime-local"
+                  value={inputValue(field.value, "datetime-local")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+            <FormField<FormValues, "submissionDeadline">
+              name="submissionDeadline"
+              label="Deadline odovzdania prispevkov"
+            >
+              {({ field, controlProps }) => (
+                <Input
+                  {...field}
+                  {...controlProps}
+                  type="datetime-local"
+                  value={inputValue(field.value, "datetime-local")}
+                  onChange={(event) => {
+                    field.onChange(inputChange(event));
+                  }}
+                />
+              )}
+            </FormField>
+          </ModalBody>
+          <ModalFooter pending={methods.formState.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={methods.formState.isSubmitting}
+            >
+              {methods.formState.isSubmitting ? (
+                <Spinner inverted />
+              ) : (
+                "Aktualizovat datumy"
+              )}
+            </Button>
+          </ModalFooter>
         </form>
       )}
     </FormContainer>

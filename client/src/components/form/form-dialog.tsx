@@ -15,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -89,10 +90,12 @@ export function FormDialog<T extends FieldValues>({
   readOnly?: boolean;
 }) {
   const t = tr(lng);
+
   const form = useForm<T>({
     defaultValues,
     resolver: zodResolver(schema as never) as unknown as Resolver<T>,
   });
+
   const [error, setError] = useState("");
   const [discard, setDiscard] = useState(false);
   const submitting = form.formState.isSubmitting;
@@ -103,11 +106,14 @@ export function FormDialog<T extends FieldValues>({
       : (document.activeElement as HTMLElement),
   );
   useUnsavedChanges(dirty, lng);
+
   const close = () => {
     if (submitting || busy) return;
+
     if (dirty) setDiscard(true);
     else onClose();
   };
+
   return (
     <>
       <Dialog
@@ -122,19 +128,12 @@ export function FormDialog<T extends FieldValues>({
           showCloseButton={false}
           className={
             wide
-              ? "flex h-dvh max-h-dvh max-w-full flex-col rounded-none sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-5xl sm:rounded-xl"
-              : "flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-xl"
+              ? "h-dvh max-h-dvh max-w-full rounded-none sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-[min(64rem,calc(100%-2rem))] sm:rounded-xl"
+              : "sm:max-w-xl"
           }
         >
-          <DialogHeader className="shrink-0">
+          <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>
-              {description ||
-                t(
-                  "Skontrolujte údaje pred uložením.",
-                  "Check the details before saving.",
-                )}
-            </DialogDescription>
           </DialogHeader>
           <FormProvider {...form}>
             <form
@@ -142,15 +141,18 @@ export function FormDialog<T extends FieldValues>({
               className="flex min-h-0 flex-1 flex-col gap-4"
               onSubmit={form.handleSubmit(async (values) => {
                 setError("");
+
                 try {
                   await onSubmit(values);
                   form.reset(values);
+
                   toast.add({
                     title:
                       successMessage ||
                       t("Zmeny boli uložené.", "Changes saved."),
                     type: "success",
                   });
+
                   if (!keepOpen) onClose();
                 } catch (e) {
                   setError(formatError ? formatError(e) : errorMessage(e, lng));
@@ -167,15 +169,22 @@ export function FormDialog<T extends FieldValues>({
                 }
               }, onInvalid)}
             >
-              <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+              <DialogBody className="flex-1 space-y-4">
+                <DialogDescription>
+                  {description ||
+                    t(
+                      "Skontrolujte údaje pred uložením.",
+                      "Check the details before saving.",
+                    )}
+                </DialogDescription>
                 <fieldset disabled={submitting || busy} className="min-w-0">
                   <FieldGroup>
                     <ErrorAlert message={error} />
                     {children(form)}
                   </FieldGroup>
                 </fieldset>
-              </div>
-              <DialogFooter className="shrink-0">
+              </DialogBody>
+              <DialogFooter>
                 <Button
                   variant="outline"
                   type="button"
@@ -205,13 +214,15 @@ export function FormDialog<T extends FieldValues>({
             <AlertDialogTitle>
               {t("Zahodiť neuložené zmeny?", "Discard unsaved changes?")}
             </AlertDialogTitle>
+          </AlertDialogHeader>
+          <DialogBody>
             <AlertDialogDescription>
               {t(
                 "Zadané údaje sa neuložia.",
                 "Your changes will not be saved.",
               )}
             </AlertDialogDescription>
-          </AlertDialogHeader>
+          </DialogBody>
           <AlertDialogFooter>
             <AlertDialogCancel>
               {t("Pokračovať v úpravách", "Keep editing")}
@@ -225,6 +236,7 @@ export function FormDialog<T extends FieldValues>({
     </>
   );
 }
+
 export function TextField({
   name,
   label,
@@ -246,6 +258,7 @@ export function TextField({
     register,
     formState: { errors },
   } = useFormContext();
+
   const error = errors[name]?.message as string | undefined;
   const id = `review-${name}`;
   return (
@@ -278,6 +291,7 @@ export function TextField({
     </Field>
   );
 }
+
 export function SelectField({
   name,
   label,
@@ -295,6 +309,7 @@ export function SelectField({
     setValue,
     formState: { errors },
   } = useFormContext();
+
   const error = errors[name]?.message as string | undefined;
   return (
     <Field data-invalid={Boolean(error)}>
@@ -315,6 +330,7 @@ export function SelectField({
     </Field>
   );
 }
+
 export function ConfirmDialog({
   title,
   description,
@@ -343,9 +359,11 @@ export function ConfirmDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        <ErrorAlert message={error} />
+        <DialogBody className="space-y-4">
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <ErrorAlert message={error} />
+        </DialogBody>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>
             {t("Zrušiť", "Cancel")}
@@ -355,6 +373,7 @@ export function ConfirmDialog({
             onClick={async () => {
               setPending(true);
               setError("");
+
               try {
                 await onConfirm();
                 onClose();
@@ -373,6 +392,7 @@ export function ConfirmDialog({
     </AlertDialog>
   );
 }
+
 export function ViewDialog({
   title,
   lng,
@@ -401,16 +421,12 @@ export function ViewDialog({
       <DialogContent
         finalFocus={focus}
         showCloseButton={false}
-        className={
-          wide
-            ? "flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-4xl"
-            : "flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-xl"
-        }
+        className={wide ? "sm:max-w-4xl" : "sm:max-w-xl"}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
+        <DialogBody>{children}</DialogBody>
         <DialogFooter>
           <Button onClick={onClose}>{tr(lng)("Zavrieť", "Close")}</Button>
         </DialogFooter>

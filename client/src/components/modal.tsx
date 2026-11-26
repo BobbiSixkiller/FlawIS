@@ -2,9 +2,11 @@
 import { type ReactNode, Suspense, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { ModalLayoutContext } from "./form/modal-form-layout";
 import Spinner from "./spinner";
 import { useDialogStore } from "@/stores/dialogStore";
 import { useTranslation } from "@/hooks/use-translation";
+
 interface ModalProps {
   dialogId: string;
   isInterceptingRoute?: boolean;
@@ -13,6 +15,7 @@ interface ModalProps {
   togglerHidden?: boolean;
   children: ReactNode;
 }
+
 export default function Modal({
   dialogId,
   title,
@@ -28,10 +31,12 @@ export default function Modal({
   const isOpen = useDialogStore((s) => s.isDialogOpen(dialogId));
   const openDialog = useDialogStore((s) => s.openDialog);
   const closeDialog = useDialogStore((s) => s.closeDialog);
+
   useEffect(() => {
     if (isInterceptingRoute) openDialog(dialogId);
     return () => closeDialog(dialogId);
   }, [dialogId, isInterceptingRoute, openDialog, closeDialog, path]);
+
   return (
     <Dialog
       open={isOpen}
@@ -50,16 +55,24 @@ export default function Modal({
     >
       <DialogContent
         showCloseButton={!togglerHidden}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:w-fit sm:min-w-96 sm:max-w-3xl"
+        closeLabel={t("close")}
+        className="sm:w-fit sm:min-w-96 sm:max-w-[min(48rem,calc(100%-2rem))]"
       >
-        <DialogHeader>
+        <DialogHeader className={title ? undefined : "min-h-6"}>
           <DialogTitle className={title ? "pr-8 text-xl" : "sr-only"}>
             {title ?? t("dialog")}
           </DialogTitle>
         </DialogHeader>
-        <Suspense fallback={<Spinner className="flex justify-center" />}>
-          {children}
-        </Suspense>
+        <ModalLayoutContext.Provider
+          value={{
+            cancel: togglerHidden ? undefined : t("cancel"),
+            close: t("close"),
+          }}
+        >
+          <Suspense fallback={<Spinner className="flex justify-center" />}>
+            {children}
+          </Suspense>
+        </ModalLayoutContext.Provider>
       </DialogContent>
     </Dialog>
   );
