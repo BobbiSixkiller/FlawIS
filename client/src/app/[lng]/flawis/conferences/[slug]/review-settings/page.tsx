@@ -250,7 +250,7 @@ function SettingsCard({
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>
-      <CardFooter className="flex-wrap gap-2">{actions}</CardFooter>
+      <CardFooter className="mt-auto flex-wrap gap-2">{actions}</CardFooter>
     </Card>
   );
 }
