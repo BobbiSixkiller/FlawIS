@@ -2,7 +2,7 @@ import { translate } from "@/lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import { getMe } from "../(auth)/actions";
 import { csvExportRegistry } from "./util";
-import { createCSVResponse, toCSV } from "@/lib/utilsClient";
+import { createCSVResponse } from "@/lib/utilsClient";
 
 export async function GET(
   request: NextRequest,
@@ -16,6 +16,7 @@ export async function GET(
   const { t } = await translate(lng, "export");
 
   const user = await getMe();
+
   if (!user) {
     return NextResponse.json({ message: t("401") }, { status: 401 });
   }
@@ -29,13 +30,13 @@ export async function GET(
   }
 
   const fetcher = csvExportRegistry[type];
+
   if (!fetcher) {
     return NextResponse.json({ message: t("404", { type }) }, { status: 404 });
   }
 
   try {
-    const data = await fetcher({ ...queryParams, lng });
-    const csv = toCSV(data);
+    const csv = await fetcher({ ...queryParams, lng });
     return createCSVResponse(csv, `${type}-export.csv`);
   } catch (err: any) {
     console.error(err);

@@ -197,6 +197,65 @@ query attendance(
   }
 }
 
+query courseAttendanceExport(
+  $id: ObjectId!
+  $after: String
+  $firstPage: Boolean!
+) {
+  course(id: $id) {
+    registrationForm @include(if: $firstPage) {
+      definition
+      fields {
+        id
+        label
+      }
+    }
+    attendance(after: $after, sort: []) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      sessions {
+        id
+        start
+      }
+      edges {
+        node {
+          attendee {
+            status
+            createdAt
+            user {
+              name
+              email
+              telephone
+              organization
+            }
+            applicationForm {
+              definition
+              fields {
+                id
+                label
+                type
+                selectOptions {
+                  value
+                  text
+                }
+              }
+            }
+            application {
+              answers
+            }
+          }
+          attendanceRecords {
+            online
+            hoursAttended
+          }
+        }
+      }
+    }
+  }
+}
+
 mutation createCourse($data: CourseInput!) {
   createCourse(data: $data) {
     message

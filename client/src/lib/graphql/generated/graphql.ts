@@ -729,6 +729,15 @@ export type AttendanceQueryVariables = Exact<{
 
 export type AttendanceQuery = { course: { attendance: { totalCount: number, pageInfo: { hasNextPage: boolean, endCursor: string | null }, edges: Array<{ cursor: string, node: { attendee: { id: string, status: Status, elearningStatus: ElearningProvisioningStatus | null, elearningErrorCode: string | null, user: { name: string }, applicationForm: { id: string, definition: string, version: number, createdAt: string, updatedAt: string, fields: Array<{ id: string, type: FieldType, label: string, required: boolean, placeholder: string | null, helpText: string | null, minFiles: number | null, maxFiles: number | null, selectOptions: Array<{ value: string, text: string }> | null }> }, application: { id: string, revision: number, submitted: boolean, form: string, formVersion: number, answers: Record<string, unknown> } }, attendanceRecords: Array<{ id: string, online: boolean | null, hoursAttended: number } | null> } } | null>, sessions: Array<{ id: string, course: string, name: string, description: string | null, start: string, end: string, createdAt: string, updatedAt: string } | null> } } };
 
+export type CourseAttendanceExportQueryVariables = Exact<{
+  id: string;
+  after?: string | null | undefined;
+  firstPage: boolean;
+}>;
+
+
+export type CourseAttendanceExportQuery = { course: { registrationForm?: { definition: string, fields: Array<{ id: string, label: string }> }, attendance: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, sessions: Array<{ id: string, start: string } | null>, edges: Array<{ node: { attendee: { status: Status, createdAt: string, user: { name: string, email: string, telephone: string | null, organization: string }, applicationForm: { definition: string, fields: Array<{ id: string, label: string, type: FieldType, selectOptions: Array<{ value: string, text: string }> | null }> }, application: { answers: Record<string, unknown> } }, attendanceRecords: Array<{ online: boolean | null, hoursAttended: number } | null> } } | null> } } };
+
 export type CreateCourseMutationVariables = Exact<{
   data: CourseInput;
 }>;
@@ -3771,6 +3780,62 @@ fragment Attendance on Attendance {
     hoursAttended
   }
 }`) as unknown as TypedDocumentString<AttendanceQuery, AttendanceQueryVariables>;
+export const CourseAttendanceExportDocument = new TypedDocumentString(`
+    query courseAttendanceExport($id: ObjectId!, $after: String, $firstPage: Boolean!) {
+  course(id: $id) {
+    registrationForm @include(if: $firstPage) {
+      definition
+      fields {
+        id
+        label
+      }
+    }
+    attendance(after: $after, sort: []) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      sessions {
+        id
+        start
+      }
+      edges {
+        node {
+          attendee {
+            status
+            createdAt
+            user {
+              name
+              email
+              telephone
+              organization
+            }
+            applicationForm {
+              definition
+              fields {
+                id
+                label
+                type
+                selectOptions {
+                  value
+                  text
+                }
+              }
+            }
+            application {
+              answers
+            }
+          }
+          attendanceRecords {
+            online
+            hoursAttended
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CourseAttendanceExportQuery, CourseAttendanceExportQueryVariables>;
 export const CreateCourseDocument = new TypedDocumentString(`
     mutation createCourse($data: CourseInput!) {
   createCourse(data: $data) {

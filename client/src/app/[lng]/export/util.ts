@@ -1,17 +1,20 @@
-import { capitalizeFirstLetter } from "@/lib/utilsClient";
+import { capitalizeFirstLetter, toCSV } from "@/lib/utilsClient";
+import { CourseAttendanceExportDocument } from "@/lib/graphql/generated/graphql";
+import { executeGqlFetch } from "@/lib/graphql/actions";
 import type {
   InternshipAcademicYearsQuery,
   InternsQuery,
 } from "@/lib/graphql/generated/graphql";
 import { getAttendees } from "../flawis/conferences/[slug]/attendees/actions";
-import { getCourseAttendance } from "../flawis/courses/[id]/attendance/actions";
+import { courseAttendeesCsv } from "./course-attendees";
 import {
   getInterns,
   getInternshipAcademicYears,
 } from "../internships/[internshipId]/applications/actions";
 
 type ExportParams = Record<string, string | undefined>;
-type ExportFetcher = (params: ExportParams) => Promise<Record<string, any>[]>;
+
+type ExportFetcher = (params: ExportParams) => Promise<string>;
 
 export const csvExportRegistry: Record<string, ExportFetcher> = {
   conferenceAttendees: async ({ lng, slug }) => {
@@ -36,7 +39,7 @@ export const csvExportRegistry: Record<string, ExportFetcher> = {
       after = page.pageInfo.endCursor ?? null;
     }
 
-    return allAttendees.flatMap((attendee) => {
+    const rows = allAttendees.flatMap((attendee) => {
       const base = {
         name: attendee.user.name,
         email: attendee.user.email,
@@ -80,42 +83,22 @@ export const csvExportRegistry: Record<string, ExportFetcher> = {
         },
       ];
     });
+
+    return toCSV(rows);
   },
   courseAttendees: async ({ id }) => {
     if (!id) throw new Error("id is required");
 
-    const allAttendances: any[] = [];
-    let sessions: any[] = [];
-    let after: string | null = null;
-    let hasNextPage = true;
-
-    while (hasNextPage) {
-      const page = await getCourseAttendance({ id, sort: [], after });
-
-      if (!sessions.length) sessions = page.sessions;
-
-      for (const edge of page.edges || []) {
-        if (edge?.node) allAttendances.push(edge.node);
-      }
-
-      hasNextPage = page.pageInfo.hasNextPage;
-      after = page.pageInfo.endCursor ?? null;
-    }
-
-    return allAttendances.map((a) => {
-      const row: Record<string, string> = {
-        name: a.attendee.user.name,
-        status: a.attendee.status,
-      };
-
-      sessions.forEach((session, i) => {
-        const key = new Date(session.start).toISOString().slice(0, 10);
-        const record = a.attendanceRecords[i];
-        row[`${key}_online`] = record ? String(record.online ?? false) : "";
-        row[`${key}_hours`] = record ? String(record.hoursAttended) : "";
-      });
-
-      return row;
+    return courseAttendeesCsv(async (after) => {
+      const { data, errors } = await executeGqlFetch(
+        CourseAttendanceExportDocument,
+        { id, after, firstPage: after === null },
+        null,
+        undefined,
+        "no-store",
+      );
+      if (errors?.length) throw new Error(errors[0].message);
+      return data.course;
     });
   },
   interns: async () => {
@@ -155,7 +138,7 @@ export const csvExportRegistry: Record<string, ExportFetcher> = {
       internshipsAfter = internshipsPage?.pageInfo.endCursor ?? null;
     }
 
-    return allInterns.map((i) => ({
+    const rows = allInterns.map((i) => ({
       name: i.user.name,
       organization: i.organization,
       status: i.status,
@@ -165,5 +148,7 @@ export const csvExportRegistry: Record<string, ExportFetcher> = {
       semester: i.semester,
       academicYear: academicYears.get(i.internship) ?? "",
     }));
+
+    return toCSV(rows);
   },
 };
