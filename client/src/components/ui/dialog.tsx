@@ -44,18 +44,25 @@ function DialogContent({
   children,
   showCloseButton = true,
   closeLabel = "Close",
+  fullScreen = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
   closeLabel?: string;
+  /** Fill the dynamic viewport for a multi-step workflow. */
+  fullScreen?: boolean;
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-fullscreen={fullScreen || undefined}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full min-w-0 flex-col overflow-hidden max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "group/dialog fixed z-50 flex w-full min-w-0 flex-col gap-4 overflow-hidden bg-popover p-4 text-sm text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+          fullScreen
+            ? "inset-0 h-dvh"
+            : "top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl ring-1 ring-foreground/10 sm:max-w-sm data-open:zoom-in-95 data-closed:zoom-out-95",
           className,
         )}
         {...props}
@@ -86,7 +93,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-header"
       className={cn(
-        "flex min-w-0 shrink-0 flex-col gap-2 wrap-anywhere",
+        "flex min-w-0 shrink-0 flex-col gap-2 wrap-anywhere group-data-fullscreen/dialog:mx-auto group-data-fullscreen/dialog:w-full group-data-fullscreen/dialog:max-w-3xl",
         className,
       )}
       {...props}
@@ -121,6 +128,7 @@ function DialogFooter({
       data-slot="dialog-footer"
       className={cn(
         "-mx-4 -mb-4 flex shrink-0 flex-wrap justify-end gap-2 rounded-b-xl border-t bg-muted/50 p-4 [&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:w-auto [&>button]:whitespace-normal [&>button]:wrap-anywhere max-sm:[&>button]:flex-auto",
+        "group-data-fullscreen/dialog:rounded-none group-data-fullscreen/dialog:px-[max(1rem,calc((100%-48rem)/2))]",
         className,
       )}
       {...props}

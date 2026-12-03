@@ -18,6 +18,7 @@ export default async function InterceptingModal({
 
   return (
     <Modal
+      layout="wizard"
       dialogId="course-signup"
       isInterceptingRoute
       title="Prihlasit sa na kurz"

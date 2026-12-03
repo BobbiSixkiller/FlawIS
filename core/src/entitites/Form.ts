@@ -10,6 +10,8 @@ export enum FieldType {
   Select = "SELECT",
   RadioGroup = "RADIO_GROUP",
   FileUpload = "FILE_UPLOAD",
+  Email = "EMAIL",
+  Telephone = "TELEPHONE",
 }
 
 registerEnumType(FieldType, {
@@ -99,6 +101,7 @@ export class Form extends TimeStamps {
 
   @Field()
   createdAt: Date;
+
   @Field()
   updatedAt: Date;
 }
@@ -130,6 +133,7 @@ export class FormSubmission extends TimeStamps {
 
   @Field()
   createdAt: Date;
+
   @Field()
   updatedAt: Date;
 }

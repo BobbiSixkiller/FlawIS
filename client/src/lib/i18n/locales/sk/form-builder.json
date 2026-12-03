@@ -35,6 +35,8 @@
   "checkFields": "Skontrolujte označené polia.",
   "Text": "Krátky text",
   "Textarea": "Dlhý text",
+  "Email": "E-mailová adresa",
+  "Telephone": "Telefónne číslo",
   "Select": "Rozbaľovací výber",
   "RadioGroup": "Výber jednej možnosti",
   "FileUpload": "Nahrávanie súborov"

@@ -10,6 +10,8 @@ export const builderMessages = (lng: string) => (lng === "en" ? en : sk);
 export const fieldTypes = [
   FieldType.Text,
   FieldType.Textarea,
+  FieldType.Email,
+  FieldType.Telephone,
   FieldType.Select,
   FieldType.RadioGroup,
   FieldType.FileUpload,

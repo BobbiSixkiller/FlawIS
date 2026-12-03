@@ -80,7 +80,11 @@ export default async function Conferences({
         />
       )}
 
-      <Modal title="Nova konferencia" dialogId={newConferenceDialogId}>
+      <Modal
+        layout="wizard"
+        title="Nova konferencia"
+        dialogId={newConferenceDialogId}
+      >
         <NewConferenceForm lng={lng} dialogId={newConferenceDialogId} />
       </Modal>
     </div>

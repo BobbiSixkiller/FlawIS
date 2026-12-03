@@ -49,7 +49,7 @@ export default async function CoursesPage({
         lng={lng}
       />
 
-      <Modal dialogId={createCourseDialogId} title="Novy kurz">
+      <Modal layout="wizard" dialogId={createCourseDialogId} title="Novy kurz">
         <CourseForm dialogId={createCourseDialogId} />
       </Modal>
     </div>

@@ -66,17 +66,12 @@ export default function ReviewerPortal({
   }
 
   async function save(submit: boolean) {
-    if (submit) {
-      const errors = validateAnswerFields(fields, values, lng);
-      setFieldErrors(errors);
-      if (Object.keys(errors).length)
-        throw new Error(
-          t(
-            "Vyplňte označené povinné odpovede.",
-            "Complete the highlighted required answers.",
-          ),
-        );
-    }
+    const errors = validateAnswerFields(fields, values, lng, submit);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length)
+      throw new Error(
+        t("Skontrolujte označené odpovede.", "Check the highlighted answers."),
+      );
 
     const result = await mutate<{ answer: NonNullable<Portal["answer"]> }>(
       "report",
@@ -244,8 +239,8 @@ export default function ReviewerPortal({
                 if (Object.keys(errors).length) {
                   setError(
                     t(
-                      "Vyplňte označené povinné odpovede.",
-                      "Complete the highlighted required answers.",
+                      "Skontrolujte označené odpovede.",
+                      "Check the highlighted answers.",
                     ),
                   );
                   document

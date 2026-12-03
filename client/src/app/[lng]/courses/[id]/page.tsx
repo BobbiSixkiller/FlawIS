@@ -108,7 +108,11 @@ export default async function CoursePage({
           }}
         />
       </Modal>
-      <Modal dialogId="course-application" title="Registrácia na kurz">
+      <Modal
+        layout="wizard"
+        dialogId="course-application"
+        title="Registrácia na kurz"
+      >
         <CourseRegistrationForm course={course} dialogId="course-application" />
       </Modal>
     </div>

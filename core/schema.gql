@@ -456,9 +456,11 @@ type FeedbackRelease {
 
 """Supported shared form field types"""
 enum FieldType {
+  Email
   FileUpload
   RadioGroup
   Select
+  Telephone
   Text
   Textarea
 }

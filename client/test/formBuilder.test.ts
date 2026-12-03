@@ -34,6 +34,8 @@ test("typed add buttons create all field types at the bottom and focus the new l
     "Dropdown",
     "Single choice",
     "File upload",
+    "Email address",
+    "Telephone number",
   ];
   const types = [
     FieldType.Text,
@@ -41,7 +43,10 @@ test("typed add buttons create all field types at the bottom and focus the new l
     FieldType.Select,
     FieldType.RadioGroup,
     FieldType.FileUpload,
+    FieldType.Email,
+    FieldType.Telephone,
   ];
+
   for (const [i, label] of labels.entries()) {
     await user.click(view.getByRole("button", { name: label }));
     const inputs = view.getAllByRole("textbox", { name: "Label" });
@@ -53,9 +58,8 @@ test("typed add buttons create all field types at the bottom and focus the new l
     assert.equal(draft[i].type, types[i]);
     assert.match(draft[i].id!, /^[a-f0-9]{24}$/);
   }
-  const lastCard = view
-    .getAllByText(/Field 5 ·/)[0]
-    .closest('[data-slot="card"]')!;
+
+  const lastCard = view.getByText(/Field 7 ·/).closest('[data-slot="card"]')!;
   assert.ok(
     lastCard.compareDocumentPosition(
       view.getByRole("button", { name: "Short text" }),
@@ -65,6 +69,7 @@ test("typed add buttons create all field types at the bottom and focus the new l
     view.queryByRole("button", { name: "Add overall recommendation" }),
     null,
   );
+
   assert.equal(
     (
       view.getByRole("spinbutton", {
@@ -73,6 +78,7 @@ test("typed add buttons create all field types at the bottom and focus the new l
     ).value,
     "0",
   );
+
   assert.equal(
     (
       view.getByRole("spinbutton", {
@@ -81,7 +87,9 @@ test("typed add buttons create all field types at the bottom and focus the new l
     ).value,
     "10",
   );
+
   await user.click(view.getAllByRole("checkbox", { name: "Required" })[4]);
+
   assert.equal(
     (
       view.getByRole("spinbutton", {
@@ -117,14 +125,17 @@ test("choice edits and reordering retain field IDs, option values and keyboard f
   const draft = JSON.parse(
     view.getByTestId("draft").textContent!,
   ) as FormFieldInput[];
+
   assert.deepEqual(
     draft.map((f) => f.id),
     [text.id, choice.id],
   );
+
   assert.deepEqual(
     draft[1].selectOptions?.map((o) => o.value),
     ["SECOND", "FIRST_EDITED"],
   );
+
   await user.type(
     view.getByRole("textbox", { name: "Display text 1" }),
     " revised",
@@ -145,6 +156,33 @@ test("choice edits and reordering retain field IDs, option values and keyboard f
   );
 });
 
+test("the builder preview renders and validates email and telephone inputs", async () => {
+  await initialized;
+  const initial = [
+    { ...newFormField(FieldType.Email), label: "Reply address" },
+    { ...newFormField(FieldType.Telephone), label: "Call back" },
+  ];
+
+  const view = render(createElement(BuilderFixture, { initial }), {
+    wrapper: Environment,
+  });
+
+  const user = userEvent.setup();
+  await user.click(view.getByRole("tab", { name: "Preview" }));
+
+  for (const [label, type, valid] of [
+    ["Reply address", "email", "jana@example.org"],
+    ["Call back", "tel", "+421 912 345 678"],
+  ]) {
+    const input = await view.findByRole("textbox", { name: label });
+    assert.equal(input.getAttribute("type"), type);
+    fireEvent.change(input, { target: { value: "invalid" } });
+    assert.equal(input.getAttribute("aria-invalid"), "true");
+    fireEvent.change(input, { target: { value: valid } });
+    assert.equal(input.getAttribute("aria-invalid"), "false");
+  }
+});
+
 test("preview parses rich help, preserves formatting and returns to an invalid field on submit", async () => {
   await initialized;
   const initial = [
@@ -154,9 +192,11 @@ test("preview parses rich help, preserves formatting and returns to an invalid f
         '<p><strong>Read this</strong> <a href="https://example.com">Link</a><img src=x onerror=alert(1)></p><script>alert(1)</script>',
     },
   ];
+
   const view = render(createElement(BuilderFixture, { initial }), {
     wrapper: Environment,
   });
+
   const user = userEvent.setup();
   await user.click(view.getByRole("tab", { name: "Preview" }));
   const strong = await view.findByText("Read this", { selector: "strong" });
@@ -181,6 +221,7 @@ test("library preset is last; failed publishing retains a dirty draft and retrie
     published = 0,
     closed = 0;
   const payloads: { definition: string; fields: FormFieldInput[] }[] = [];
+
   const view = render(
     createElement(FormEditor, {
       editor: {},
@@ -198,11 +239,14 @@ test("library preset is last; failed publishing retains a dirty draft and retrie
     }),
     { wrapper: Environment },
   );
+
   const user = userEvent.setup();
   await user.type(view.getByRole("textbox", { name: "Name" }), "Reusable form");
+
   const preset = view.getByRole("button", {
     name: "Add overall recommendation",
   });
+
   await user.click(view.getByRole("button", { name: "Publish new version" }));
   await waitFor(() =>
     assert.ok(
@@ -212,6 +256,7 @@ test("library preset is last; failed publishing retains a dirty draft and retrie
   );
   assert.equal(preset.parentElement?.lastElementChild, preset);
   await user.click(preset);
+
   assert.equal(
     (
       view.getByRole("textbox", {
@@ -220,14 +265,17 @@ test("library preset is last; failed publishing retains a dirty draft and retrie
     ).value,
     "Overall recommendation",
   );
+
   await user.click(view.getByRole("button", { name: "Publish new version" }));
   assert.ok(await view.findByText("Try again"));
   assert.equal(created, 1);
   assert.equal(closed, 0);
+
   assert.deepEqual(
     payloads[0].fields[0].selectOptions?.map((c) => c.value),
     ["PUBLISH", "CONDITIONAL", "REJECT"],
   );
+
   assert.equal(payloads[0].fields[0].required, true);
   await user.click(view.getByRole("button", { name: "Cancel" }));
   assert.ok(view.getByRole("alertdialog"));
@@ -245,6 +293,7 @@ test("library preset is last; failed publishing retains a dirty draft and retrie
 test("course wizard retains its field draft across steps and validates before saving", async () => {
   await initialized;
   let saved: FormFieldInput[] | undefined;
+
   const view = render(
     createElement(BuilderWizardFixture, {
       save: (data) => {
@@ -253,13 +302,16 @@ test("course wizard retains its field draft across steps and validates before sa
     }),
     { wrapper: Environment },
   );
+
   const user = userEvent.setup();
   await user.click(view.getByRole("button", { name: /Next/ }));
   await user.click(view.getByRole("button", { name: "File upload" }));
   await user.type(view.getByRole("textbox", { name: "Label" }), "Certificate");
+
   fireEvent.change(view.getByRole("spinbutton", { name: "Maximum files" }), {
     target: { value: "21" },
   });
+
   await user.click(view.getByRole("button", { name: /Submit|Save/ }));
   assert.equal(saved, undefined);
   assert.ok(
@@ -267,11 +319,14 @@ test("course wizard retains its field draft across steps and validates before sa
       "Enter a whole maximum from 1 to 20, at least the minimum.",
     ),
   );
+
   fireEvent.change(view.getByRole("spinbutton", { name: "Maximum files" }), {
     target: { value: "5" },
   });
+
   await user.click(view.getByRole("button", { name: /Back/ }));
   await user.click(view.getByRole("button", { name: /Next/ }));
+
   assert.equal(
     (
       view.getByRole("textbox", {
@@ -280,6 +335,7 @@ test("course wizard retains its field draft across steps and validates before sa
     ).value,
     "Certificate",
   );
+
   await user.click(view.getByRole("button", { name: /Submit|Save/ }));
   await waitFor(() => assert.equal(saved?.[0].maxFiles, 5));
   await waitFor(() => assert.equal(saved?.[0].minFiles, 0));
@@ -287,9 +343,11 @@ test("course wizard retains its field draft across steps and validates before sa
 
 test("Slovak builder controls and validation use generic localized wording", async () => {
   await initialized;
+
   const view = render(createElement(BuilderFixture, { lng: "sk" }), {
     wrapper: Environment,
   });
+
   const user = userEvent.setup();
   await user.click(view.getByRole("button", { name: "Krátky text" }));
   assert.ok(view.getByRole("textbox", { name: "Názov poľa" }));
@@ -317,6 +375,7 @@ test("editing an existing library version preserves its source and serializes ri
   } as NonNullable<Parameters<typeof FormEditor>[0]["editor"]["version"]>;
   const before = JSON.stringify(version);
   let saved: FormFieldInput[] | undefined;
+
   const view = render(
     createElement(FormEditor, {
       editor: {
@@ -335,6 +394,7 @@ test("editing an existing library version preserves its source and serializes ri
     }),
     { wrapper: Environment },
   );
+
   const user = userEvent.setup();
   await user.type(view.getByRole("textbox", { name: "Label" }), " updated");
   const help = await view.findByRole("textbox", {

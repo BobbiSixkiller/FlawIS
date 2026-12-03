@@ -35,6 +35,8 @@
   "checkFields": "Check the highlighted fields.",
   "Text": "Short text",
   "Textarea": "Long text",
+  "Email": "Email address",
+  "Telephone": "Telephone number",
   "Select": "Dropdown",
   "RadioGroup": "Single choice",
   "FileUpload": "File upload"

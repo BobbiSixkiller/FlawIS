@@ -167,7 +167,7 @@ function WizardBody<TValues extends FieldValues, TOutput extends FieldValues>({
   return (
     <form
       noValidate
-      className="flex min-h-0 min-w-0 flex-col gap-4"
+      className="flex min-h-0 min-w-0 flex-col gap-4 group-data-fullscreen/dialog:flex-1"
       onSubmit={async (event) => {
         event.preventDefault();
         if (advancing || methods.formState.isSubmitting) return;
@@ -217,14 +217,19 @@ function WizardBody<TValues extends FieldValues, TOutput extends FieldValues>({
         }, navigateErrors)(event);
       }}
     >
-      <ModalBody key={activeStep.props.id} className="space-y-6">
-        <Stepper activeIndex={step} lng={lng} steps={steps} />
-        <div className={cn("max-w-full", className)}>
-          {typeof activeStep.props.children === "function"
-            ? activeStep.props.children(methods)
-            : activeStep.props.children}
+      <ModalBody
+        key={activeStep.props.id}
+        className="group-data-fullscreen/dialog:flex-1"
+      >
+        <div className="flex flex-col gap-6 group-data-fullscreen/dialog:mx-auto group-data-fullscreen/dialog:w-full group-data-fullscreen/dialog:max-w-3xl">
+          <Stepper activeIndex={step} lng={lng} steps={steps} />
+          <div className={cn("max-w-full", className)}>
+            {typeof activeStep.props.children === "function"
+              ? activeStep.props.children(methods)
+              : activeStep.props.children}
+          </div>
+          <FormError />
         </div>
-        <FormError />
       </ModalBody>
       <ModalFooter
         pending={advancing || methods.formState.isSubmitting}

@@ -16,6 +16,7 @@
   "maxFiles": "Maximum number of files is {{value}}!",
   "minFiles": "Minimum number of files is {{value}}!",
   "phone": "Invalid phone number!",
+  "internationalPhone": "Enter a valid telephone number with its country calling code, for example +421 912 345 678.",
   "isUniba": "Email domain must include 'uniba.sk'",
   "variableSymbol": "The variable symbol must contain 1 to 6 digits.",
   "number": "Enter a number!",

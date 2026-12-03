@@ -156,9 +156,11 @@ export enum ElearningProvisioningStatus {
 
 /** Supported shared form field types */
 export enum FieldType {
+  Email = 'Email',
   FileUpload = 'FileUpload',
   RadioGroup = 'RadioGroup',
   Select = 'Select',
+  Telephone = 'Telephone',
   Text = 'Text',
   Textarea = 'Textarea'
 }

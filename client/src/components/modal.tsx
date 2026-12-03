@@ -13,6 +13,8 @@ interface ModalProps {
   redirect?: string;
   title?: string;
   togglerHidden?: boolean;
+  /** Wizard dialogs fill the viewport at every breakpoint. */
+  layout?: "dialog" | "wizard";
   children: ReactNode;
 }
 
@@ -21,6 +23,7 @@ export default function Modal({
   title,
   children,
   togglerHidden = false,
+  layout = "dialog",
   isInterceptingRoute = false,
 }: ModalProps) {
   const router = useRouter();
@@ -56,7 +59,12 @@ export default function Modal({
       <DialogContent
         showCloseButton={!togglerHidden}
         closeLabel={t("close")}
-        className="sm:w-fit sm:min-w-96 sm:max-w-[min(48rem,calc(100%-2rem))]"
+        fullScreen={layout === "wizard"}
+        className={
+          layout === "dialog"
+            ? "sm:w-fit sm:min-w-96 sm:max-w-[min(48rem,calc(100%-2rem))]"
+            : undefined
+        }
       >
         <DialogHeader className={title ? undefined : "min-h-6"}>
           <DialogTitle className={title ? "pr-8 text-xl" : "sr-only"}>

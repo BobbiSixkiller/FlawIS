@@ -84,7 +84,7 @@ export default async function CoursePage({
           }}
         />
       </Modal>
-      <Modal dialogId="edit-course" title="Upravit">
+      <Modal layout="wizard" dialogId="edit-course" title="Upravit">
         <CourseForm
           dialogId={"edit-course"}
           course={course}

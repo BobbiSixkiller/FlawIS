@@ -3,6 +3,9 @@ import { useState, type AriaAttributes, type ReactNode } from "react";
 import RichTextHelp from "./rich-text-help";
 import { Button } from "@/components/ui/button";
 import { localizedText as tr } from "@/lib/i18n/text";
+import { contactAnswerError } from "@/lib/validation/contact-answer";
+import enValidation from "@/lib/i18n/locales/en/validation.json";
+import skValidation from "@/lib/i18n/locales/sk/validation.json";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldGroup } from "@/components/ui/field";
@@ -16,6 +19,7 @@ import {
 import { FieldType, type FormFragment } from "@/lib/graphql/generated/graphql";
 
 type Definition = FormFragment["fields"][number];
+
 /** Shared controls used by course registrations and submission review forms. */
 export function AnswerFieldControl({
   definition,
@@ -44,6 +48,7 @@ export function AnswerFieldControl({
         onChange={onChange}
       />
     );
+
   if (definition.type === FieldType.Select)
     return (
       <SelectControl
@@ -60,6 +65,7 @@ export function AnswerFieldControl({
         onChange={onChange}
       />
     );
+
   if (definition.type === FieldType.Textarea)
     return (
       <Textarea
@@ -74,13 +80,24 @@ export function AnswerFieldControl({
   return (
     <Input
       {...props}
+      type={
+        definition.type === FieldType.Email
+          ? "email"
+          : definition.type === FieldType.Telephone
+            ? "tel"
+            : "text"
+      }
       disabled={disabled}
-      placeholder={definition.placeholder || ""}
+      placeholder={
+        definition.placeholder ||
+        (definition.type === FieldType.Telephone ? "+421 912 345 678" : "")
+      }
       value={text}
       onChange={(e) => onChange(e.target.value)}
     />
   );
 }
+
 export function AnswerFields({
   fields,
   values,
@@ -178,25 +195,31 @@ export function AnswerFields({
                       onError={setError}
                       onChange={async (files) => {
                         setError("");
+
                         if (preview) {
                           setPreviewFiles((current) => ({
                             ...current,
                             [f.id]: files,
                           }));
+
                           onChange(
                             f.id,
                             files.map((file, i) => `preview-${i}-${file.name}`),
                           );
+
                           return;
                         }
+
                         if (!upload || !files.length) return;
                         const existing = Array.isArray(values[f.id])
                           ? (values[f.id] as string[])
                           : [];
                         setUploading(f.id);
                         onUploadingChange?.(true);
+
                         try {
                           const added = [...existing];
+
                           for (const file of files) {
                             setUploadName(file.name);
                             setUploadProgress(0);
@@ -205,10 +228,12 @@ export function AnswerFields({
                               setUploadProgress,
                             );
                             added.push(fileId);
+
                             setFilenames((current) => ({
                               ...current,
                               [fileId]: file.name,
                             }));
+
                             onChange(f.id, [...added]);
                           }
                         } catch (e) {
@@ -294,12 +319,15 @@ export function validateAnswerFields(
   fields: Definition[],
   values: Record<string, string | string[]>,
   lng: string,
+  submitted = true,
 ) {
   const errors: Record<string, string> = {};
   const t = tr(lng);
+
   for (const field of fields) {
     const value = values[field.id];
     if (
+      submitted &&
       field.required &&
       (!value || (typeof value === "string" ? !value.trim() : !value.length))
     )
@@ -307,6 +335,13 @@ export function validateAnswerFields(
         "Vyplňte povinnú odpoveď.",
         "Complete this required answer.",
       );
+
+    if (typeof value === "string") {
+      const error = contactAnswerError(field.type, value);
+      if (error)
+        errors[field.id] = (lng === "en" ? enValidation : skValidation)[error];
+    }
+
     if (
       field.type === FieldType.FileUpload &&
       Array.isArray(value) &&
@@ -314,12 +349,13 @@ export function validateAnswerFields(
     ) {
       const min = Math.max(field.required ? 1 : 0, field.minFiles ?? 1);
       const max = field.maxFiles ?? 10;
-      if (value.length < min || value.length > max)
+      if ((submitted && value.length < min) || value.length > max)
         errors[field.id] = t(
           `Priložte ${min} až ${max} súborov.`,
           `Attach ${min} to ${max} files.`,
         );
     }
   }
+
   return errors;
 }

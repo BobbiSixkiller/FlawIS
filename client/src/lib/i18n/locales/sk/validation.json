@@ -16,6 +16,7 @@
   "maxFiles": "Maximálny počet súborov je {{value}}!",
   "minFiles": "Minimálny počet súborov je {{value}}!",
   "phone": "Nesprávny formát telefónneho čísla!",
+  "internationalPhone": "Zadajte platné telefónne číslo s medzinárodnou predvoľbou, napríklad +421 912 345 678.",
   "isUniba": "Email doména musí obsahovať 'uniba.sk'",
   "variableSymbol": "Variabilný symbol musí obsahovať 1 až 6 číslic.",
   "number": "Zadajte číslo!",

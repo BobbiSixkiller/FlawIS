@@ -23,16 +23,20 @@ test("JSON review questionnaires use the same enum names as typed GraphQL forms"
     type,
     label: type,
   }));
+
   const form = { id: new ObjectId(), version: 3, fields };
   const view = reviewFormView(form);
+
   assert.deepEqual(
     view.fields.map((f) => f.type),
     Object.keys(FieldType),
   );
+
   assert.deepEqual(
     view.fields.map((f) => f.id),
     fields.map((f) => f.id),
   );
+
   assert.equal(view.version, 3);
   assert.equal(form.fields[3].type, FieldType.RadioGroup);
 });
@@ -59,6 +63,43 @@ test("drafts permit incomplete answers; final reports reject missing and forged 
     /Unknown field/,
   );
 });
+
+test("contact questions validate supplied answers on saves and require them only on submission", () => {
+  for (const [type, valid, invalid] of [
+    [FieldType.Email, "jana+course@example.org", "two@@example.org"],
+    [FieldType.Telephone, "+421 912 345 678", "call me on +421 912 345 678"],
+  ] as const) {
+    const id = new ObjectId();
+    const field = { id, type, label: "Contact", required: true };
+    const key = String(id);
+    assert.deepEqual(validateAnswers([field], {}, false), {});
+    assert.deepEqual(
+      validateAnswers([{ ...field, required: false }], {}, true),
+      {},
+    );
+    assert.throws(
+      () => validateAnswers([field], { [key]: " " }, true),
+      /Required field/,
+    );
+
+    for (const submit of [false, true]) {
+      assert.deepEqual(
+        validateAnswers([field], { [key]: ` ${valid} ` }, submit),
+        { [key]: valid },
+      );
+      assert.throws(
+        () =>
+          validateAnswers(
+            [{ ...field, required: false }],
+            { [key]: invalid },
+            submit,
+          ),
+        /Invalid/,
+      );
+    }
+  }
+});
+
 test("session tokens retain the original actor and reject sessions minted by the old generic token field", () => {
   const actor = {
     id: new ObjectId(),
@@ -66,11 +107,13 @@ test("session tokens retain the original actor and reject sessions minted by the
     name: "Admin",
     access: [],
   };
+
   const request = (token: string) =>
     createContext({
       req: { cookies: { accessToken: token }, headers: {} },
       res: {},
     } as any);
+
   const original = String(new ObjectId());
   assert.equal(
     request(issueSessionToken(actor, original)).user!.originalActorId,
@@ -78,6 +121,7 @@ test("session tokens retain the original actor and reject sessions minted by the
   );
   assert.equal(request("Bearer " + signJwt(actor)).user, null);
 });
+
 test("notification encryption authenticates ciphertext and never stores the token in plain text", () => {
   process.env.NOTIFICATION_SECRET = "isolated-safety-test-secret";
   const payload = JSON.stringify({ token: "private-link-token" });
@@ -87,6 +131,7 @@ test("notification encryption authenticates ciphertext and never stores the toke
   const changed = encoded.slice(0, -2) + (encoded.endsWith("00") ? "11" : "00");
   assert.throws(() => unseal(changed));
 });
+
 test("read auditing tolerates failures, while mutation auditing propagates them", async () => {
   const service = new ActivityService();
   const writes: any[] = [];
@@ -96,6 +141,7 @@ test("read auditing tolerates failures, while mutation auditing propagates them"
   };
   const originalError = console.error;
   console.error = () => {};
+
   try {
     const user = {
       id: new ObjectId(),
@@ -122,10 +168,12 @@ test("read auditing tolerates failures, while mutation auditing propagates them"
     console.error = originalError;
   }
 });
+
 test("course reset scopes preserve conference invoices, shared forms and invoice counters", () => {
   const course = new ObjectId(),
     attendee = new ObjectId(),
     session = new ObjectId();
+
   const filters = resetScope([course], [attendee], [session]);
   assert.equal(filters.invoices.ownerType, "COURSE_ATTENDEE");
   assert.deepEqual(filters.forms, { course: { $exists: true } });
@@ -141,6 +189,7 @@ test("course reset scopes preserve conference invoices, shared forms and invoice
       ].includes(name),
     ),
   );
+
   assert.deepEqual(
     [
       ...courseFileUrls({
@@ -151,6 +200,7 @@ test("course reset scopes preserve conference invoices, shared forms and invoice
     ["http://minio:9000/courses/a.pdf"],
   );
 });
+
 test("DOCX rendering escapes XML and preserves multiline reports", () => {
   const zip = new PizZip(
     renderReport(defaultReportTemplate(), {
@@ -159,6 +209,7 @@ test("DOCX rendering escapes XML and preserves multiline reports", () => {
       answers: "First line\nSecond line",
     }),
   );
+
   const xml = zip.file("word/document.xml")!.asText();
   assert.match(xml, /A &lt; B &amp; C/);
   assert.match(xml, /Second line/);
@@ -178,18 +229,22 @@ test("legacy session tokens cannot be exchanged for reset or activation sessions
     /invalidToken/,
   );
   await assert.rejects(service.activateUser(legacy), /invalidActivationToken/);
+
   const activation = signJwt({
     id: String(new ObjectId()),
     purpose: "activation",
   });
+
   await assert.rejects(
     service.resetPassword(activation, "unused-password"),
     /invalidToken/,
   );
+
   const reset = signJwt({
     id: String(new ObjectId()),
     purpose: "password-reset",
   });
+
   await assert.rejects(service.activateUser(reset), /invalidActivationToken/);
 });
 
@@ -207,9 +262,11 @@ test("attachment bounds allow incomplete drafts and optional empty answers", () 
   ];
   const key = String(id);
   assert.deepEqual(validateAnswers(fields, { [key]: [] }, true), {});
+
   assert.deepEqual(validateAnswers(fields, { [key]: ["a"] }, false), {
     [key]: ["a"],
   });
+
   assert.throws(
     () => validateAnswers(fields, { [key]: ["a"] }, true),
     /Invalid files/,
@@ -229,6 +286,7 @@ test("form publishing rejects impossible attachment limits before writing a vers
     {} as any,
     {} as any,
   );
+
   for (const limits of [
     { minFiles: 0, maxFiles: 0 },
     { minFiles: 3, maxFiles: 2 },
