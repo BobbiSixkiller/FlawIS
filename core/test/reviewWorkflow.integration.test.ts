@@ -15,8 +15,10 @@ import { Access, User } from "../src/entitites/User";
 import { Conference } from "../src/entitites/Conference";
 import { Section } from "../src/entitites/Section";
 import { Attendee } from "../src/entitites/Attendee";
+import { Category, Course } from "../src/entitites/Course";
 import { Submission } from "../src/entitites/Submission";
 import {
+  FieldType,
   Form,
   FormAnswer,
   FormAnswerRevision,
@@ -35,6 +37,8 @@ import {
   FormRepository,
 } from "../src/repositories/form.repository";
 import { FormService } from "../src/services/form.service";
+import { CourseService } from "../src/services/courses/course.service";
+import { I18nService } from "../src/services/i18n.service";
 import { ReviewResolver } from "../src/resolvers/reviews/review.resolver";
 import { ManuscriptHistoryService } from "../src/services/reviews/manuscript-history.service";
 import { PublicationService } from "../src/services/reviews/publication.service";
@@ -79,6 +83,8 @@ test(
         Section,
         Attendee,
         Submission,
+        Category,
+        Course,
         Form,
         FormAnswer,
         FormAnswerRevision,
@@ -715,6 +721,101 @@ test(
       assert.ok(
         form.fields.every((f) => ObjectId.isValid(String(f.id))),
         "stable nested field IDs survive DTO conversion",
+      );
+
+      await t.test(
+        "course updates publish a version only when the registration questions change",
+        async (t) => {
+          const scope = Container.of("course form test");
+
+          t.after(() => {
+            Container.reset(scope.id);
+          });
+
+          scope.set(I18nService, { translate: (key: string) => key });
+          const courses = scope.get(CourseService);
+          const upload = {
+            id: new ObjectId(),
+            type: FieldType.FileUpload,
+            label: "Proof",
+            required: true,
+          };
+          const choice = {
+            id: new ObjectId(),
+            type: FieldType.Select,
+            label: "Group",
+            required: true,
+            selectOptions: [
+              { value: "A", text: "Group A" },
+              { value: "B", text: "Group B" },
+            ],
+          };
+          const input = {
+            name: "Registration test",
+            categories: [],
+            description: "",
+            price: 0,
+            maxAttendees: 20,
+            registrationEnd: new Date("2099-01-01"),
+            start: new Date("2099-02-01"),
+            end: new Date("2099-02-02"),
+            formFields: [upload, choice],
+          };
+          const created = await courses.createCourse(input, admin.id);
+          const original = created.registrationForm;
+          const metadataEdit = {
+            ...input,
+            name: "Renamed course",
+            formFields: [
+              {
+                ...upload,
+                id: undefined,
+                minFiles: 1,
+                maxFiles: 10,
+                helpText: "",
+                placeholder: "",
+              },
+              choice,
+            ],
+          };
+          const renamed = await courses.updateCourse(
+            created.id,
+            metadataEdit,
+            admin.id,
+          );
+          assert.equal(renamed.name, metadataEdit.name);
+          assert.ok(renamed.registrationForm.id.equals(original.id));
+          assert.equal((await forms.versions(original.definition)).length, 1);
+
+          const changed = {
+            ...metadataEdit,
+            formFields: [
+              upload,
+              { ...choice, selectOptions: [...choice.selectOptions].reverse() },
+            ],
+          };
+          const [first, retry] = await Promise.all([
+            courses.updateCourse(created.id, changed, admin.id),
+            courses.updateCourse(created.id, changed, admin.id),
+          ]);
+          assert.ok(
+            first.registrationForm.id.equals(retry.registrationForm.id),
+          );
+          assert.ok(
+            (await forms.getLatestCourseForm(created.id)).id.equals(
+              first.registrationForm.id,
+            ),
+          );
+          const versions = await forms.versions(original.definition);
+
+          assert.deepEqual(
+            versions.map((v) => v.version),
+            [2, 1],
+          );
+
+          assert.equal(versions[0].fields[1].selectOptions?.[0].value, "B");
+          assert.equal(versions[1].fields[1].selectOptions?.[0].value, "A");
+        },
       );
 
       await t.test(

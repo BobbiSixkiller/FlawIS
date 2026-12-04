@@ -53,6 +53,8 @@ The queue loads submissions in pages. Header search queries the server across el
 
 `FormService` in core owns separate repositories for definitions, immutable versions, context bindings, current answers and immutable answer revisions. Both course applications and review rounds use this service and the same frontend answer controls. A new published version does not change existing applications or rounds. Existing applications display their pinned questionnaire, even after the course selects a different version.
 
+Saving course details reuses the assigned registration form. Editing its questions, their order, answer choices or validation settings publishes a new version for future registrations.
+
 The current contexts are `COURSE` and `REVIEW`. Answer writes validate field IDs, required answers, choice values, file ownership and expected revision. Drafts may omit required answers. Submitted review answers require an explicit reopening before modification. Updating a course application preserves its previous answer revisions and files. Removing a course binding does not delete a form used by other contexts.
 
 Administrators can use a free course to collect expressions of interest. Applicants sign in and complete the registration form. Open the course’s **Attendance** page and select **.csv** to download one row per applicant, including those still marked `Applied`. The sheet includes name, status, email, phone when provided, organization, registration time, answers and any session attendance. Each download reads the latest submissions. Current and retired questions have separate columns when their field IDs differ. Choices use the wording the applicant saw, and file answers list the uploaded filenames.

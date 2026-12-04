@@ -107,7 +107,7 @@ export class CourseService {
         { session },
       );
       await course.populate("categories");
-      const registrationForm = await this.formService.createForm(
+      const registrationForm = await this.formService.saveCourseForm(
         formFields,
         course._id,
         session,
@@ -176,7 +176,7 @@ export class CourseService {
         );
       }
 
-      const registrationForm = await this.formService.createForm(
+      const registrationForm = await this.formService.saveCourseForm(
         formFields,
         updated._id,
         session,

@@ -1,9 +1,10 @@
 import { GraphQLError } from "graphql";
+import { isDeepStrictEqual } from "node:util";
 import { Service } from "typedi";
 import { ObjectId } from "mongodb";
 import { ClientSession } from "mongoose";
 import type { DocumentType } from "@typegoose/typegoose";
-import type { Form } from "../entitites/Form";
+import { FieldType, type Form } from "../entitites/Form";
 import { Repository } from "../repositories/base.repository";
 import { ReviewFile } from "../entitites/Review";
 import { StoredObject } from "../entitites/StoredObject";
@@ -31,6 +32,26 @@ function formDTO(form: DocumentType<Form>) {
         : field.helpText,
     })),
   };
+}
+
+/** Compare the ordered questions as the course editor returns them, including defaults on older forms. */
+function comparableField(field: FormFieldInput) {
+  const isUpload = field.type === FieldType.FileUpload;
+  return {
+    id: field.id?.toString(),
+    type: field.type,
+    label: field.label.trim(),
+    required: field.required,
+    placeholder: field.placeholder ?? "",
+    helpText: sanitizeRichText(field.helpText ?? ""),
+    selectOptions:
+      field.selectOptions?.map(({ value, text }) => ({
+        value,
+        text: text.trim(),
+      })) ?? [],
+    minFiles: field.minFiles ?? (isUpload ? Number(field.required) : null),
+    maxFiles: field.maxFiles ?? (isUpload ? 10 : null),
+  } satisfies Record<keyof FormFieldInput, unknown>;
 }
 
 @Service()
@@ -99,14 +120,17 @@ export class FormService {
     session?: ClientSession,
   ) {
     if (fields.length > 100) throw new Error("Maximum 100 fields.");
+
     const normalized = fields.map((f) => ({
       ...f,
       helpText: f.helpText ? sanitizeRichText(f.helpText) : f.helpText,
       _id: f.id ?? new ObjectId(),
     }));
+
     const ids = normalized.map((f) => String(f._id));
     if (new Set(ids).size !== ids.length)
       throw new Error("Duplicate field IDs.");
+
     for (const f of normalized) {
       if (
         !f.label.trim() ||
@@ -137,6 +161,7 @@ export class FormService {
             f.selectOptions.length)
       )
         throw new Error("Choice fields need unique options.");
+
       if (f.type === "FILE_UPLOAD") {
         const min = Math.max(
           f.required ? 1 : 0,
@@ -149,6 +174,7 @@ export class FormService {
           );
       }
     }
+
     return withOptionalTransaction(session, async (s) => {
       const root = await this.definitions.findOneAndUpdate(
         { _id: definition, archived: false },
@@ -170,6 +196,7 @@ export class FormService {
       await this.forms.findAll({ definition }, null, { sort: { version: -1 } })
     ).map(formDTO);
   }
+
   async archive(definition: ObjectId) {
     await this.definitions.findOneAndUpdate(
       { _id: definition },
@@ -177,6 +204,7 @@ export class FormService {
     );
     return true;
   }
+
   async getForm(id: ObjectId, session?: ClientSession) {
     const form = await this.forms.findOne({ _id: id }, null, { session });
     if (!form) throw new Error("Form not found.");
@@ -244,10 +272,12 @@ export class FormService {
         : await this.bound(input.context, input.owner, s);
       if (String(version.id) !== String(input.form))
         throw new Error("Form version mismatch.");
+
       if (existing && input.expectedRevision !== existing.revision)
         throw new GraphQLError("Answers changed. Reload before saving.", {
           extensions: { code: "CONFLICT" },
         });
+
       if (existing?.submitted && !input.reopen)
         throw new Error("Submitted answers are immutable.");
       const validated = validateAnswers(
@@ -255,6 +285,7 @@ export class FormService {
         input.answers,
         input.submitted,
       );
+
       for (const field of version.fields.filter(
         (f) => f.type === "FILE_UPLOAD",
       )) {
@@ -264,6 +295,7 @@ export class FormService {
               ? existing.answers.get(String(field.id))
               : (existing?.answers as any)?.[String(field.id)];
           if (Array.isArray(previous) && previous.includes(reference)) continue;
+
           if (input.context === "REVIEW") {
             if (
               !ObjectId.isValid(reference) ||
@@ -289,6 +321,7 @@ export class FormService {
           }
         }
       }
+
       const revision = (existing?.revision ?? 0) + 1;
       const values = {
         form: version.id,
@@ -308,10 +341,12 @@ export class FormService {
             { context: input.context, subject: input.subject, ...values },
             { session: s },
           );
+
       if (!saved)
         throw new GraphQLError("Answers changed. Reload before saving.", {
           extensions: { code: "CONFLICT" },
         });
+
       await this.revisions.create(
         {
           answer: saved._id,
@@ -334,7 +369,8 @@ export class FormService {
     return answer ? toDTO(answer) : null;
   }
 
-  async createForm(
+  /** Reuse the course's bound version on unchanged saves. Publish and bind edits in the course transaction. */
+  async saveCourseForm(
     fields: FormFieldInput[],
     owner: ObjectId,
     session: ClientSession | undefined,
@@ -345,20 +381,39 @@ export class FormService {
       null,
       { session },
     );
-    const definition = binding
-      ? (await this.getForm(binding.form, session)).definition
-      : (await this.createDefinition("Course registration", "", actor, session))
-          .id;
+    const current = binding ? await this.getForm(binding.form, session) : null;
+
+    if (current) {
+      // A retry can omit IDs that the server assigned on the first save.
+      const submitted = fields.map((field, index) =>
+        comparableField({
+          ...field,
+          id: field.id ?? current.fields[index]?.id,
+        }),
+      );
+
+      if (isDeepStrictEqual(current.fields.map(comparableField), submitted)) {
+        return { ...current, course: owner };
+      }
+    }
+
+    const definition =
+      current?.definition ??
+      (await this.createDefinition("Course registration", "", actor, session))
+        .id;
     const version = await this.publish(definition, fields, session);
     await this.bind("COURSE", owner, version.id, session);
     return { ...version, course: owner };
   }
+
   async getLatestCourseForm(owner: ObjectId) {
     return this.bound("COURSE", owner);
   }
+
   async deleteCourseForms(owner: ObjectId, session?: ClientSession) {
     return this.bindings.deleteMany({ context: "COURSE", owner }, { session });
   }
+
   async deleteAnswers(
     context: string,
     subjects: ObjectId[],
