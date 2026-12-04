@@ -38,6 +38,8 @@ Review permissions, version-pinned forms, file access, activity history, outbox 
 
 ## Reach 360 integration
 
+Course details are public on the courses portal. The `attending` and `elearningAccess` fields return `null` for guests. For a signed-in visitor, both fields use the account from the request. Course registration and the attendance roster require authentication.
+
 Core reads these integration settings:
 
 | Variable               | Purpose                                                      |

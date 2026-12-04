@@ -127,16 +127,16 @@ export class CourseResolver {
     return Boolean(reachCourse?.courseId);
   }
 
-  @Authorized()
   @FieldResolver(() => ElearningAccess, { nullable: true })
   async elearningAccess(@Root() { id }: Course, @Ctx() { user }: Context) {
-    return await this.reach360Service.getElearningAccess(id, user!.id);
+    if (!user) return null;
+    return await this.reach360Service.getElearningAccess(id, user.id);
   }
 
-  @Authorized()
   @FieldResolver(() => CourseAttendee, { nullable: true })
   async attending(@Root() { id }: Course, @Ctx() { user }: Context) {
-    return await this.courseAttendeeService.getAttending(id, user!.id);
+    if (!user) return null;
+    return await this.courseAttendeeService.getAttending(id, user.id);
   }
 
   @Authorized()
