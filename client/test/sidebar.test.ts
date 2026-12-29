@@ -84,9 +84,10 @@ test("mobile navigation closes after choosing a link", async (context) => {
 
 test("Escape closes the theme picker before the mobile sidebar", async (context) => {
   mockViewport(context, true);
+  const setPreference = context.mock.fn();
   const footer = createElement(
     ThemeContext.Provider,
-    { value: { preference: "light", pending: false, setPreference() {} } },
+    { value: { preference: "light", pending: false, setPreference } },
     createElement(ThemeToggler, { lng: "en" }),
   );
   const view = render(createElement(SidebarFixture, { footer }));
@@ -95,7 +96,16 @@ test("Escape closes the theme picker before the mobile sidebar", async (context)
   fireEvent.click(trigger);
   const selected = await view.findByRole("radio", { checked: true });
   await waitFor(() => assert.ok(document.activeElement === selected));
-  fireEvent.keyDown(selected, { key: "Escape" });
+  fireEvent.keyDown(selected, { key: "ArrowRight" });
+  const system = view.getByRole("radio", { name: "System" });
+  await waitFor(() => assert.ok(document.activeElement === system));
+
+  assert.deepEqual(
+    setPreference.mock.calls.map((call) => call.arguments),
+    [["system"]],
+  );
+
+  fireEvent.keyDown(system, { key: "Escape" });
   await waitFor(() => assert.ok(document.activeElement === trigger));
   assert.ok(view.getByRole("dialog"));
   fireEvent.keyDown(trigger, { key: "Escape" });

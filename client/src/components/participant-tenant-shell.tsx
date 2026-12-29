@@ -43,7 +43,7 @@ export default async function ParticipantTenantShell({
         actions={
           <>
             <ThemeToggler lng={lng} />
-            <LngSwitcher align="center" />
+            <LngSwitcher />
             <AccountMenu
               avatar={
                 user ? (
